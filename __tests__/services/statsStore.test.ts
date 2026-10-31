@@ -5,6 +5,8 @@ import {
   savePracticeMode,
   loadFretRange,
   saveFretRange,
+  loadStringSelection,
+  saveStringSelection,
   loadRecentMisses,
   recordMiss,
   loadTimingStats,
@@ -91,6 +93,17 @@ describe('fretRange', () => {
   test('persists custom range', async () => {
     await saveFretRange({ start: 3, end: 7 });
     expect(await loadFretRange()).toEqual({ start: 3, end: 7 });
+  });
+});
+
+describe('stringSelection', () => {
+  test('defaults to all strings', async () => {
+    expect(await loadStringSelection()).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  test('persists a custom selection', async () => {
+    await saveStringSelection([3, 4]);
+    expect(await loadStringSelection()).toEqual([3, 4]);
   });
 });
 

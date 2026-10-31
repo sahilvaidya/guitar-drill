@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { QuizPrompt } from '@/domain/quizPrompt';
 import { NotePracticeMode, DEFAULT_PRACTICE_MODE } from '@/domain/notePracticeMode';
+import { StringSelection, ALL_STRINGS } from '@/domain/stringSelection';
 import { FretRange, DEFAULT_FRET_RANGE } from '@/domain/fretRange';
 import {
   AccidentalDisplay, displayNoteForAccidental, normalizeToCanonical,
@@ -11,7 +12,7 @@ import {
 import { pickDistractors } from '@/domain/speedGameDistractors';
 import { evaluate, makeRandomPrompt, QuizEngineConfig } from '@/services/quizEngine';
 import {
-  loadPracticeMode, loadFretRange, loadSpeedGameBestScore, recordSpeedGameScore,
+  loadPracticeMode, loadFretRange, loadStringSelection, loadSpeedGameBestScore, recordSpeedGameScore,
 } from '@/services/statsStore';
 
 export type SpeedGameStatus = 'idle' | 'playing' | 'gameOver';
@@ -34,6 +35,7 @@ interface SpeedGameState {
   isNewBest: boolean;
   mode: NotePracticeMode;
   fretRange: FretRange;
+  strings: StringSelection;
   accidentalDisplay: AccidentalDisplay;
   // injectable for tests
   now: () => number;
@@ -76,18 +78,20 @@ export const useSpeedGame = create<SpeedGameState & SpeedGameActions>((set, get)
   isNewBest: false,
   mode: DEFAULT_PRACTICE_MODE,
   fretRange: DEFAULT_FRET_RANGE,
+  strings: ALL_STRINGS,
   accidentalDisplay: 'sharp',
   now: () => Date.now(),
   rng: Math.random,
 
   start: async () => {
-    const [mode, fretRange, bestScore] = await Promise.all([
+    const [mode, fretRange, strings, bestScore] = await Promise.all([
       loadPracticeMode(),
       loadFretRange(),
+      loadStringSelection(),
       loadSpeedGameBestScore(),
     ]);
     const { now, rng } = get();
-    const config: QuizEngineConfig = { mode, fretRange };
+    const config: QuizEngineConfig = { mode, fretRange, strings };
     const accidentalDisplay: AccidentalDisplay = rng() < 0.5 ? 'sharp' : 'flat';
     const prompt = makeRandomPrompt(config);
     set({
@@ -103,6 +107,7 @@ export const useSpeedGame = create<SpeedGameState & SpeedGameActions>((set, get)
       isNewBest: false,
       mode,
       fretRange,
+      strings,
       accidentalDisplay,
     });
   },
@@ -153,7 +158,7 @@ export const useSpeedGame = create<SpeedGameState & SpeedGameActions>((set, get)
       return;
     }
 
-    const config: QuizEngineConfig = { mode: state.mode, fretRange: state.fretRange };
+    const config: QuizEngineConfig = { mode: state.mode, fretRange: state.fretRange, strings: state.strings };
     const accidentalDisplay: AccidentalDisplay = state.rng() < 0.5 ? 'sharp' : 'flat';
     const prompt = makeRandomPrompt(config, state.prompt);
     set({

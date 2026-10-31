@@ -15,7 +15,7 @@ Future work should build on that working loop instead of treating the app like a
 - Ear tab: Interval Training drill with on-device tone synthesis (Note ID, Chord ID, Melodic Dictation planned)
 - Study tab: Chord Shapes library, Triads reference, and CAGED system (pentatonics, scale positions, thirds/sixths)
 - Note Finder drill screen with fretboard visualization, answer grid, and auto-advance
-- Settings screen: mode toggle, fret range steppers, recent misses list
+- Settings screen: mode toggle, fret range steppers, string selection, recent misses list
 - Session and lifetime stats persisted locally
 - No backend, sync, login, or network dependency
 
@@ -44,6 +44,7 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 - Session and lifetime stats: attempts, solved prompts, first-try correct, incorrect guesses, best streak
 - Correct-answer timing: last solve time + running average of last 5, color-coded green/red
 - Settings: mode toggle, persisted fret range, recent misses list
+- String selection: Settings toggles which of the six strings are quizzed (persisted; at least one stays on); applies to Note Finder and Speed Game via optional `strings` in `QuizEngineConfig`
 - Prompt generation respects active fret range and practice mode
 - Fretboard: marker dots at frets 3, 5, 7, 9; nut rendered at left edge
 - Unit tests: note mapping, quiz engine, stats persistence, adaptive engine, triad domain (56 tests)

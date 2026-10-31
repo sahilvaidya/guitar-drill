@@ -6,6 +6,7 @@ import { FretRange, DEFAULT_FRET_RANGE } from '@/domain/fretRange';
 import {
   AccidentalDisplay, naturalNotes, displayChromaticChoices, normalizeToCanonical,
 } from '@/domain/noteName';
+import { StringSelection, ALL_STRINGS } from '@/domain/stringSelection';
 import { evaluate, QuizEngineConfig } from '@/services/quizEngine';
 import { makeWeightedPrompt } from '@/services/adaptiveEngine';
 import {
@@ -16,6 +17,7 @@ import {
   loadLifetimeStats,
   loadPracticeMode,
   loadFretRange,
+  loadStringSelection,
   loadRecentMisses,
   loadTimingStats,
   recordAttempt,
@@ -23,6 +25,7 @@ import {
   recordCorrectAnswerDuration,
   savePracticeMode,
   saveFretRange,
+  saveStringSelection,
 } from '@/services/statsStore';
 
 export type Feedback = { answer: string; isCorrect: boolean };
@@ -44,6 +47,7 @@ interface PracticeSessionState {
   lifetimeStats: LifetimeStats;
   mode: NotePracticeMode;
   fretRange: FretRange;
+  strings: StringSelection;
   timingStats: PromptTimingStats;
   recentMisses: RecentMiss[];
   // timing
@@ -59,6 +63,7 @@ interface PracticeSessionActions {
   nextPrompt: () => void;
   setMode: (mode: NotePracticeMode) => Promise<void>;
   setFretRange: (range: FretRange) => Promise<void>;
+  setStrings: (strings: StringSelection) => Promise<void>;
 }
 
 const initialSessionStats: SessionStats = {
@@ -68,8 +73,8 @@ const initialSessionStats: SessionStats = {
   incorrectThisPrompt: 0,
 };
 
-function engineConfig(state: Pick<PracticeSessionState, 'mode' | 'fretRange'>): QuizEngineConfig {
-  return { mode: state.mode, fretRange: state.fretRange };
+function engineConfig(state: Pick<PracticeSessionState, 'mode' | 'fretRange' | 'strings'>): QuizEngineConfig {
+  return { mode: state.mode, fretRange: state.fretRange, strings: state.strings };
 }
 
 function randomAccidentalDisplay(): AccidentalDisplay {
@@ -85,6 +90,7 @@ export const usePracticeSession = create<PracticeSessionState & PracticeSessionA
     lifetimeStats: EMPTY_LIFETIME_STATS,
     mode: DEFAULT_PRACTICE_MODE,
     fretRange: DEFAULT_FRET_RANGE,
+    strings: ALL_STRINGS,
     timingStats: { recentDurations: [], averageDuration: null },
     recentMisses: [],
     promptPresentedAt: null,
@@ -92,19 +98,21 @@ export const usePracticeSession = create<PracticeSessionState & PracticeSessionA
     now: () => Date.now(),
 
     initialize: async () => {
-      const [lifetimeStats, mode, fretRange, recentMisses, timingStats] = await Promise.all([
+      const [lifetimeStats, mode, fretRange, strings, recentMisses, timingStats] = await Promise.all([
         loadLifetimeStats(),
         loadPracticeMode(),
         loadFretRange(),
+        loadStringSelection(),
         loadRecentMisses(),
         loadTimingStats(),
       ]);
-      const config: QuizEngineConfig = { mode, fretRange };
+      const config: QuizEngineConfig = { mode, fretRange, strings };
       const prompt = makeWeightedPrompt(config, recentMisses);
       set({
         lifetimeStats,
         mode,
         fretRange,
+        strings,
         recentMisses,
         timingStats,
         prompt,
@@ -186,16 +194,23 @@ export const usePracticeSession = create<PracticeSessionState & PracticeSessionA
 
     setMode: async (mode: NotePracticeMode) => {
       await savePracticeMode(mode);
-      const config = engineConfig({ mode, fretRange: get().fretRange });
+      const config = engineConfig({ mode, fretRange: get().fretRange, strings: get().strings });
       const prompt = makeWeightedPrompt(config, get().recentMisses);
       set({ mode, prompt, feedback: null, accidentalDisplay: randomAccidentalDisplay(), promptPresentedAt: get().now() });
     },
 
     setFretRange: async (range: FretRange) => {
       await saveFretRange(range);
-      const config = engineConfig({ mode: get().mode, fretRange: range });
+      const config = engineConfig({ mode: get().mode, fretRange: range, strings: get().strings });
       const prompt = makeWeightedPrompt(config, get().recentMisses);
       set({ fretRange: range, prompt, feedback: null, accidentalDisplay: randomAccidentalDisplay(), promptPresentedAt: get().now() });
+    },
+
+    setStrings: async (strings: StringSelection) => {
+      await saveStringSelection(strings);
+      const config = engineConfig({ mode: get().mode, fretRange: get().fretRange, strings });
+      const prompt = makeWeightedPrompt(config, get().recentMisses);
+      set({ strings, prompt, feedback: null, accidentalDisplay: randomAccidentalDisplay(), promptPresentedAt: get().now() });
     },
   })
 );

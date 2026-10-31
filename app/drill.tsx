@@ -9,6 +9,7 @@ import FretboardView from '@/components/FretboardView';
 import AnswerGrid from '@/components/AnswerGrid';
 import { StatChip, ChipRow, TimingChip } from '@/components/StatsChips';
 import { fretRangeLabel } from '@/domain/fretRange';
+import { stringSelectionLabel } from '@/domain/stringSelection';
 
 const FRETBOARD_HEIGHT = 220;
 const AUTO_ADVANCE_MS = 1500;
@@ -20,7 +21,7 @@ export default function DrillScreen() {
 
   const {
     prompt, feedback, sessionStats, lifetimeStats,
-    timingStats, lastCorrectDuration, fretRange,
+    timingStats, lastCorrectDuration, fretRange, strings,
     initialize, submit, nextPrompt,
   } = usePracticeSession();
   const choices = useAnswerChoices();
@@ -83,7 +84,7 @@ export default function DrillScreen() {
           <View style={styles.card}>
             <Text style={styles.promptInstruction}>What note is this?</Text>
             <Text style={styles.promptPosition}>{stringLabel} string · {fretLabel}</Text>
-            <Text style={styles.promptRange}>{fretRangeLabel(fretRange)}</Text>
+            <Text style={styles.promptRange}>{fretRangeLabel(fretRange)} · {stringSelectionLabel(strings)}</Text>
           </View>
 
           {/* fretboard */}

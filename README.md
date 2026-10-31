@@ -85,6 +85,7 @@ as roadmap items are completed.
 - Natural-notes or full chromatic mode (prompts alternate sharp/flat
   spellings so you learn both)
 - Configurable fret range (0–12) respected by every drill
+- Choose which strings are tested (Settings → Strings) in Note Finder and the Speed Game
 - Session and lifetime stats, response timing, recent misses — all persisted
   locally on device
 - Reset all stats from Settings (settings like mode and fret range are kept)

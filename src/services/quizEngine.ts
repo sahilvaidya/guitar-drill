@@ -10,12 +10,15 @@ import { GuitarStringDef } from '@/domain/guitarString';
 export interface QuizEngineConfig {
   mode: NotePracticeMode;
   fretRange: FretRange;
+  /** String indices to draw prompts from; all strings when omitted. */
+  strings?: number[];
 }
 
 export function buildPositions(config: QuizEngineConfig): FretPosition[] {
   const frets = fretRangeToArray(config.fretRange);
   const positions: FretPosition[] = [];
   for (const string of GUITAR_STRINGS) {
+    if (config.strings && !config.strings.includes(string.index)) continue;
     for (const fret of frets) {
       const pos: FretPosition = { string, fret };
       if (noteNameForMode(pos, config.mode) !== null) {
