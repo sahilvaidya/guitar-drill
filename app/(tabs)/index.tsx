@@ -33,6 +33,9 @@ export default function PracticeTab() {
   const songCount = useSongs(s => s.songs.length);
   const loadSongs = useSongs(s => s.load);
   const pickForPractice = useSongs(s => s.pickForPractice);
+  const lastPicked = useSongs(s => s.songs.find(song => song.id === s.lastPickedId));
+  // The random pick's "log it" prompt shows until it's used or dismissed
+  const [logPromptFor, setLogPromptFor] = React.useState<string | null>(null);
 
   React.useEffect(() => { loadSongs(); }, [loadSongs]);
 
@@ -46,6 +49,7 @@ export default function PracticeTab() {
 
   const practiceRandomSong = async () => {
     const song = await pickForPractice();
+    if (song) setLogPromptFor(song.id);
     if (!song) {
       router.push('/songs');
       return;
@@ -93,6 +97,25 @@ export default function PracticeTab() {
           onPress={() => router.push('/chord-number-practice')}
         />
         <Text style={styles.sectionHeader}>Songs</Text>
+        {lastPicked && logPromptFor === lastPicked.id && (
+          <View style={styles.logPrompt}>
+            <Text style={styles.logPromptText} numberOfLines={2}>
+              Played {lastPicked.title}?
+            </Text>
+            <Pressable
+              style={styles.logPromptButton}
+              onPress={() => {
+                setLogPromptFor(null);
+                router.push({ pathname: '/practice-log-edit', params: { songId: lastPicked.id } });
+              }}
+            >
+              <Text style={styles.logPromptButtonText}>Log it</Text>
+            </Pressable>
+            <Pressable onPress={() => setLogPromptFor(null)} hitSlop={8}>
+              <Text style={styles.logPromptDismiss}>✕</Text>
+            </Pressable>
+          </View>
+        )}
         <DrillCard
           title="Practice a Random Song"
           description={
@@ -106,6 +129,17 @@ export default function PracticeTab() {
           title="My Songs"
           description="Save tab links with a mastery level and notes on what to practice."
           onPress={() => router.push('/songs')}
+        />
+        <Text style={styles.sectionHeader}>Practice Log</Text>
+        <DrillCard
+          title="Log Practice"
+          description="Record what you just practiced and for how long."
+          onPress={() => router.push('/practice-log-edit')}
+        />
+        <DrillCard
+          title="Practice Log"
+          description="Your sessions, day by day."
+          onPress={() => router.push('/practice-log')}
         />
       </ScrollView>
     </SafeAreaView>
@@ -140,6 +174,14 @@ const styles = StyleSheet.create({
     }),
   },
   cardDisabled: { opacity: 0.5 },
+  logPrompt: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: '#EAF2FF', borderRadius: 14, padding: 12,
+  },
+  logPromptText: { flex: 1, fontSize: 15, color: '#1C1C1E', fontWeight: '500' },
+  logPromptButton: { backgroundColor: '#007AFF', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
+  logPromptButtonText: { color: '#fff', fontWeight: '600', fontSize: 14 },
+  logPromptDismiss: { fontSize: 16, color: '#8E8E93', paddingHorizontal: 4 },
   cardTitle: { fontSize: 17, fontWeight: '600', color: '#1C1C1E', marginBottom: 4 },
   cardDescription: { fontSize: 14, color: '#8E8E93', lineHeight: 20 },
   textDisabled: { color: '#AEAEB2' },

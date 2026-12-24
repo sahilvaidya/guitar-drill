@@ -96,6 +96,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Spaced repetition review** (`app/review.tsx`, "Review · N due today" card at the top of the Practice tab, refreshed on focus): an SM-2 deck (`src/domain/spacedRepetition.ts`: ease 2.5 / min 1.3, intervals 1 → 6 → ×ease, a miss resets reps and is due tomorrow) of three item kinds — fret positions (name the note, 12 choices), triads (pick the spelled notes among the four qualities) and chord charts (name the chord, 3 distractors). Due dates are local calendar days. Each sitting takes up to 20 due items, most overdue first; a first-try miss lapses the item and repeats it once at the end; correct first try grades 4. The deck grows by itself from Note Finder recent misses, Triad practice misses and starred chord charts; an empty deck starts with the 14 natural notes on the low E and A strings. Store `src/store/useReview.ts`, deck persisted as `reviewDeck` in `statsStore.ts` (reset with the other stats). Goal 1 (practice / remember what you know) is complete
 
+- **Practice log** (`app/practice-log.tsx`, `app/practice-log-edit.tsx`; "Log Practice" and "Practice Log" cards on the Practice tab): user-entered sessions — local day (‹ › stepper, no future days), minutes (presets 5–90 or typed, 1–600), category (fretboard notes, ear training, chords, scales, songs, technique, theory), optional saved song when the category is Songs, notes. List grouped by day with daily totals; tap to edit or delete. After "Practice a Random Song" an inline "Played X? Log it" prompt opens the editor with the song filled in. Domain `src/domain/practiceLog.ts` (clean/validate, `groupByDay`, `formatMinutes`, `dayLabel`, defensive parse), persistence `src/services/practiceLogStore.ts` (`practiceLog`; user data, so not cleared by "reset stats"), store `src/store/usePracticeLog.ts`
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -109,7 +111,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ### Goal 5 — Practice log and recommendations
 
-- **Practice log** — a user-entered record of what was practiced (not auto-recorded). Each entry: date, duration (minutes), a category (e.g. fretboard notes, ear training, chords, scales, songs, technique, theory), an optional link to a saved song, and free-text notes. Quick-add from the Practice tab; songs picked via "Practice a Random Song" could offer a one-tap "log it" prompt. Persisted in AsyncStorage; new pure domain file `src/domain/practiceLog.ts` plus a store and screen.
 - **Aggregations** — weekly/monthly totals by category, streak of practice days, and time-per-song, all computed from the log in pure functions with unit tests.
 - **Recommendations** — surface what deserves more time based on the log and existing data: categories with little recent time, songs at low mastery that haven't been practiced lately, and drill areas with weak accuracy. Rule-based first (simple thresholds over the aggregations); no network or ML.
 
@@ -126,4 +127,4 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ## Next Agent Task
 
-Build the **Practice log** (Goal 5): user-entered sessions (date, minutes, category, optional song, notes) with quick-add from the Practice tab and a one-tap "log it" after Practice a Random Song; pure domain `src/domain/practiceLog.ts`, store and screen. Add tests, then update this file and `README.md`.
+Add **Aggregations** to the Practice Log (Goal 5): weekly/monthly totals by category, practice-day streaks and time per song, computed in pure functions with unit tests. Then update this file and `README.md`.
