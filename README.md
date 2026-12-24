@@ -65,7 +65,11 @@ as roadmap items are completed.
   prompt fills in the song for you. Sessions are listed day by day with
   daily totals. Above the list: your current and best streak of
   practice days, this week's or this month's minutes by category, the last
-  eight weeks at a glance, and time per song.
+  eight weeks at a glance, and time per song. A "Worth your time" card suggests
+  what to do next from simple rules: review items due today, weak spots
+  in Note Finder or Interval Training, a song you're still learning but
+  haven't played in a week, and categories you haven't touched in two
+  weeks. Tap one to jump straight there.
 
 ### Ear Training
 
