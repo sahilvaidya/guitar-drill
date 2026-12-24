@@ -47,6 +47,7 @@ const KEYS = {
   reviewDeck: 'reviewDeck',
   scalePatternStats: 'scalePatternStats',
   chordNamingStats: 'chordNamingStats',
+  chordBuilderStats: 'chordBuilderStats',
   fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
@@ -75,6 +76,7 @@ const STAT_KEYS = [
   KEYS.reviewDeck,
   KEYS.scalePatternStats,
   KEYS.chordNamingStats,
+  KEYS.chordBuilderStats,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -851,3 +853,7 @@ export const recordScalePatternAttempt = (p: { correct: boolean; isFirstTry: boo
 export const loadChordNamingStats = () => loadDrillStats(KEYS.chordNamingStats);
 export const recordChordNamingAttempt = (p: { correct: boolean; isFirstTry: boolean; currentStreak: number }) =>
   recordDrillAttempt(KEYS.chordNamingStats, p);
+
+export const loadChordBuilderStats = () => loadDrillStats(KEYS.chordBuilderStats);
+export const recordChordBuilderAttempt = (p: { correct: boolean; isFirstTry: boolean; currentStreak: number }) =>
+  recordDrillAttempt(KEYS.chordBuilderStats, p);
