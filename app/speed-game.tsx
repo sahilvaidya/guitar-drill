@@ -10,6 +10,7 @@ import FretboardView from '@/components/FretboardView';
 import AnswerGrid from '@/components/AnswerGrid';
 import { StatChip, ChipRow } from '@/components/StatsChips';
 import ResponseTimeChart, { lineColorForAverage } from '@/components/ResponseTimeChart';
+import NoPlayableNotes from '@/components/NoPlayableNotes';
 
 const FRETBOARD_HEIGHT = 200;
 const WRONG_FLASH_MS = 600;
@@ -21,7 +22,7 @@ export default function SpeedGameScreen() {
 
   const {
     status, prompt, choices, wrongFlash, score, times,
-    bestScore, isNewBest, start, answer, clearWrongFlash,
+    bestScore, isNewBest, noPlayableNotes, start, answer, clearWrongFlash,
   } = useSpeedGame();
 
   useEffect(() => {
@@ -72,6 +73,17 @@ export default function SpeedGameScreen() {
               <Text style={styles.secondaryButtonText}>Home</Text>
             </Pressable>
           </ScrollView>
+        </SafeAreaView>
+      </>
+    );
+  }
+
+  if (noPlayableNotes) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Speed Game', headerBackTitle: 'Back' }} />
+        <SafeAreaView style={styles.container}>
+          <NoPlayableNotes onOpenSettings={() => router.push('/settings')} onRetry={() => start()} />
         </SafeAreaView>
       </>
     );

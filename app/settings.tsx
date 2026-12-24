@@ -34,7 +34,9 @@ function Stepper({
 }
 
 export default function SettingsScreen() {
-  const { mode, fretRange, strings, recentMisses, setMode, setFretRange, setStrings, initialize } = usePracticeSession();
+  const {
+    mode, fretRange, strings, noPlayableNotes, recentMisses, setMode, setFretRange, setStrings, initialize,
+  } = usePracticeSession();
 
   function confirmReset() {
     Alert.alert(
@@ -123,6 +125,12 @@ export default function SettingsScreen() {
             </View>
           </View>
 
+          {noPlayableNotes && (
+            <Text style={styles.warning} accessibilityRole="alert">
+              These settings don't include any notes. Widen the fret range, add strings, or switch to Chromatic.
+            </Text>
+          )}
+
           {/* Recent misses */}
           <Text style={styles.sectionHeader}>Recent Misses</Text>
           <View style={styles.card}>
@@ -167,6 +175,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7' },
   scroll: { padding: 16, gap: 8, paddingBottom: 40 },
+  warning: { color: '#FF3B30', fontSize: 13, marginTop: 8, marginHorizontal: 4 },
   sectionHeader: {
     fontSize: 13, fontWeight: '600', color: '#8E8E93',
     textTransform: 'uppercase', letterSpacing: 0.5,

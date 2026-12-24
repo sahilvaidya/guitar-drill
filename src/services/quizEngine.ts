@@ -29,6 +29,11 @@ export function buildPositions(config: QuizEngineConfig): FretPosition[] {
   return positions;
 }
 
+/** False when the mode, fret range and strings leave nothing to ask (e.g. natural mode on fret 11 only). */
+export function hasPlayablePositions(config: QuizEngineConfig): boolean {
+  return buildPositions(config).length > 0;
+}
+
 export function makePromptAtIndex(config: QuizEngineConfig, index: number): QuizPrompt {
   const positions = buildPositions(config);
   if (positions.length === 0) throw new Error('No playable positions for current config');

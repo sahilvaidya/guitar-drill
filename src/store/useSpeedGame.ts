@@ -10,7 +10,7 @@ import {
   WRONG_TAP_PENALTY_SECONDS, isGameOver,
 } from '@/domain/speedGame';
 import { pickDistractors } from '@/domain/speedGameDistractors';
-import { evaluate, makeRandomPrompt, QuizEngineConfig } from '@/services/quizEngine';
+import { evaluate, hasPlayablePositions, makeRandomPrompt, QuizEngineConfig } from '@/services/quizEngine';
 import {
   loadPracticeMode, loadFretRange, loadStringSelection, loadSpeedGameBestScore, recordSpeedGameScore,
 } from '@/services/statsStore';
@@ -36,6 +36,8 @@ interface SpeedGameState {
   mode: NotePracticeMode;
   fretRange: FretRange;
   strings: StringSelection;
+  /** True when the saved settings leave no notes to quiz; the game doesn't start. */
+  noPlayableNotes: boolean;
   accidentalDisplay: AccidentalDisplay;
   // injectable for tests
   now: () => number;
@@ -79,6 +81,7 @@ export const useSpeedGame = create<SpeedGameState & SpeedGameActions>((set, get)
   mode: DEFAULT_PRACTICE_MODE,
   fretRange: DEFAULT_FRET_RANGE,
   strings: ALL_STRINGS,
+  noPlayableNotes: false,
   accidentalDisplay: 'sharp',
   now: () => Date.now(),
   rng: Math.random,
@@ -92,9 +95,14 @@ export const useSpeedGame = create<SpeedGameState & SpeedGameActions>((set, get)
     ]);
     const { now, rng } = get();
     const config: QuizEngineConfig = { mode, fretRange, strings };
+    if (!hasPlayablePositions(config)) {
+      set({ status: 'idle', prompt: null, noPlayableNotes: true, bestScore, mode, fretRange, strings });
+      return;
+    }
     const accidentalDisplay: AccidentalDisplay = rng() < 0.5 ? 'sharp' : 'flat';
     const prompt = makeRandomPrompt(config);
     set({
+      noPlayableNotes: false,
       status: 'playing',
       prompt,
       choices: buildChoices(prompt, mode, accidentalDisplay, rng),

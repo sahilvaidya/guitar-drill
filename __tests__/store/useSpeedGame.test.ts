@@ -167,4 +167,20 @@ describe('useSpeedGame', () => {
     expect(s.times).toEqual([]);
     expect(s.bestScore).toBe(1); // best from the previous run
   });
+
+  it('start() does not begin a game when settings leave no notes', async () => {
+    storage.practiceMode = 'natural';
+    storage.fretRange = JSON.stringify({ start: 2, end: 2 });
+    storage.stringSelection = JSON.stringify([4]); // B string, fret 2 = C#
+    useSpeedGame.setState({ status: 'idle', prompt: null });
+    await state().start();
+    expect(state().noPlayableNotes).toBe(true);
+    expect(state().status).toBe('idle');
+    expect(state().prompt).toBeNull();
+
+    storage.stringSelection = JSON.stringify([0, 1, 2, 3, 4, 5]);
+    await state().start();
+    expect(state().noPlayableNotes).toBe(false);
+    expect(state().status).toBe('playing');
+  });
 });

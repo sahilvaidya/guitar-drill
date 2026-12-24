@@ -10,6 +10,7 @@ import AnswerGrid from '@/components/AnswerGrid';
 import { StatChip, ChipRow, TimingChip } from '@/components/StatsChips';
 import { fretRangeLabel } from '@/domain/fretRange';
 import { stringSelectionLabel } from '@/domain/stringSelection';
+import NoPlayableNotes from '@/components/NoPlayableNotes';
 
 const FRETBOARD_HEIGHT = 220;
 const AUTO_ADVANCE_MS = 1500;
@@ -21,7 +22,7 @@ export default function DrillScreen() {
 
   const {
     prompt, feedback, sessionStats, lifetimeStats,
-    timingStats, lastCorrectDuration, fretRange, strings,
+    timingStats, lastCorrectDuration, fretRange, strings, noPlayableNotes,
     initialize, submit, nextPrompt,
   } = usePracticeSession();
   const choices = useAnswerChoices();
@@ -42,6 +43,17 @@ export default function DrillScreen() {
       if (autoAdvanceTimer.current) clearTimeout(autoAdvanceTimer.current);
     };
   }, [feedback]);
+
+  if (noPlayableNotes) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Note Finder', headerBackTitle: 'Home' }} />
+        <SafeAreaView style={styles.container}>
+          <NoPlayableNotes onOpenSettings={() => router.push('/settings')} />
+        </SafeAreaView>
+      </>
+    );
+  }
 
   if (!prompt) {
     return (
