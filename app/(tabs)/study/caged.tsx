@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, Switch, useWindowDimensions } from 'react-native';
 import {
   CagedBox,
   IntervalRun,
@@ -9,7 +9,9 @@ import {
   SIXTHS_RUNS,
   THIRDS_RUNS,
   boxShapeName,
+  neckChordToneMap,
 } from '@/domain/cagedShapes';
+import FretboardView from '@/components/FretboardView';
 import { GUITAR_STRINGS } from '@/domain/guitarString';
 import ScaleBoxDiagramView from '@/components/ScaleBoxDiagramView';
 import IntervalRunView from '@/components/IntervalRunView';
@@ -91,12 +93,14 @@ function BoxCard({
   mode,
   maxOffset,
   family,
+  chordTones,
 }: {
   box: CagedBox;
   position: number;
   mode: KeyMode;
   maxOffset: number;
   family: ScaleBoxFamily;
+  chordTones: boolean;
 }) {
   const color = MODE_COLOR[mode];
   return (
@@ -112,7 +116,7 @@ function BoxCard({
         </Text>
         <SaveShapeButton diagram={{ kind: 'scaleBox', family, mode, box, position }} />
       </View>
-      <ScaleBoxDiagramView box={box} mode={mode} color={color} />
+      <ScaleBoxDiagramView box={box} mode={mode} color={color} chordTones={chordTones} />
     </View>
   );
 }
@@ -124,8 +128,12 @@ function BoxSection({
   intro,
   exampleKey,
   family,
+  chordTones,
+  onChordTonesChange,
 }: {
   family: ScaleBoxFamily;
+  chordTones: boolean;
+  onChordTonesChange: (on: boolean) => void;
   boxes: CagedBox[];
   mode: KeyMode;
   onModeChange: (m: KeyMode) => void;
@@ -140,6 +148,22 @@ function BoxSection({
         <Text style={styles.introText}>{intro.text}</Text>
         <Text style={styles.exampleKey}>Example key: {exampleKey}</Text>
       </View>
+      <View style={styles.introCard}>
+        <View style={styles.switchRow}>
+          <Text style={styles.switchLabel}>Highlight chord tones</Text>
+          <Switch value={chordTones} onValueChange={onChordTonesChange} />
+        </View>
+        {chordTones && (
+          <>
+            <Text style={styles.introText}>
+              The {mode === 'major' ? 'C major (C · E · G)' : 'A minor (A · C · E)'} chord tones
+              stand out and the rest of the scale fades back. Each box holds one CAGED chord
+              shape; on the full neck below they join into one continuous map.
+            </Text>
+            <NeckMap mode={mode} pentatonicOnly={family === 'pentatonic'} />
+          </>
+        )}
+      </View>
       {boxes.map((box, i) => (
         <BoxCard
           key={box.majorShape}
@@ -148,9 +172,31 @@ function BoxSection({
           mode={mode}
           maxOffset={Math.max(...box.frets.flat())}
           family={family}
+          chordTones={chordTones}
         />
       ))}
     </>
+  );
+}
+
+const CHORD_TONE_FADED = '#D1D1D6';
+
+/** Full-neck view of the key: chord tones coloured, other scale tones faded. */
+function NeckMap({ mode, pentatonicOnly }: { mode: KeyMode; pentatonicOnly: boolean }) {
+  const { width } = useWindowDimensions();
+  const color = MODE_COLOR[mode];
+  const tones = neckChordToneMap(mode, pentatonicOnly);
+  return (
+    <FretboardView
+      width={width - 32 - 32}
+      height={200}
+      compactDots
+      highlightedPositions={tones.map(t => ({
+        pos: { string: GUITAR_STRINGS[t.stringIndex], fret: t.fret },
+        color: t.chordTone === 'root' ? color : t.chordTone ? color + 'B3' : CHORD_TONE_FADED,
+        label: t.label,
+      }))}
+    />
   );
 }
 
@@ -195,6 +241,7 @@ function RunSection({
 export default function CagedScreen() {
   const [section, setSection] = useState<Section>('pentatonic');
   const [mode, setMode] = useState<KeyMode>('major');
+  const [chordTones, setChordTones] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -219,6 +266,8 @@ export default function CagedScreen() {
         {section === 'pentatonic' && (
           <BoxSection
             family="pentatonic"
+            chordTones={chordTones}
+            onChordTonesChange={setChordTones}
             boxes={PENTATONIC_BOXES}
             mode={mode}
             onModeChange={setMode}
@@ -229,6 +278,8 @@ export default function CagedScreen() {
         {section === 'scale' && (
           <BoxSection
             family="scale"
+            chordTones={chordTones}
+            onChordTonesChange={setChordTones}
             boxes={SCALE_BOXES}
             mode={mode}
             onModeChange={setMode}
@@ -330,4 +381,6 @@ const styles = StyleSheet.create({
   shapeBadgeText: { fontSize: 13, fontWeight: '700', letterSpacing: 0.2 },
   cardSubtitle: { fontSize: 12, color: '#8E8E93', fontWeight: '500' },
   cardSubtitleFlex: { flex: 1 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  switchLabel: { fontSize: 15, fontWeight: '600', color: '#1C1C1E' },
 });

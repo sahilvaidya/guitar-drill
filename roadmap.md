@@ -80,6 +80,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Scales module** (`app/(tabs)/study/scales.tsx`, Study › Theory › Scales): root picker (12 tonics, spelled) and scale picker (major, natural minor, major/minor pentatonic, blues). *Reference* highlights every scale tone on frets 0–12 with the root orange and a Degrees / Notes label toggle (notes spelled for the key, e.g. E♭ in C minor). *Drill* highlights one scale tone inside the Settings fret range and asks for its degree from the scale's own formula (e.g. 1 ♭3 4 5 ♭7); miss → retry, hit → reveal degree + note and auto-advance after 1.5s; session stats (solved, first try, streak); no immediate position repeats; friendly message when the range holds no scale tones. Domain `src/domain/fretboardScale.ts` (`scaleTones`, `scaleDegreeIndexAt`, `generateScaleDegreePrompt`, reusing `musicTheory.ts` scale definitions and spelling), store `src/store/useScaleDegreeDrill.ts`
 
+- **CAGED chord-tone overlays**: a "Highlight chord tones" switch on the CAGED Pentatonic and Scale segments. Each box's root, 3rd (♭3 in minor) and 5th stay coloured while the other scale tones fade, and a full-neck map (frets 0–12, `FretboardView` with the new `compactDots` prop so neighbouring-fret notes don't overlap) shows the tonic chord tones across the five connected shapes. Domain `chordToneRole` + `neckChordToneMap` in `src/domain/cagedShapes.ts`; `ScaleBoxDiagramView` gained a `chordTones` prop; tests check every box holds a complete tonic triad
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -92,8 +94,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 ## Near-Term Roadmap
 
 ### Goal 2 — Learn fretboard and chords better
-
-- **CAGED chord-tone overlays** — extend the existing CAGED study section with per-shape chord-tone overlays: chord tones colored with scale tones of the same key faded in, connecting the five chord shapes into a continuous map.
 
 - **Interval recognition drill** — a new drill mode (Practice tab). Two fret positions are highlighted; the user names the interval (e.g. P5, M3, m7). Alternatively: given a root position, tap the fret that is a specified interval away. Covers all diatonic intervals; chromatic optional. New domain file `src/domain/interval.ts`; new drill screen `app/intervals.tsx`.
 

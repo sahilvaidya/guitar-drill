@@ -171,3 +171,43 @@ describe('SIXTHS_RUNS', () => {
     ]);
   });
 });
+
+describe('chord-tone overlays', () => {
+  const { chordToneRole, neckChordToneMap, SCALE_BOXES, PENTATONIC_BOXES, pitchClassAt } =
+    require('@/domain/cagedShapes') as typeof import('@/domain/cagedShapes');
+
+  it('tags the C major and A minor triad tones', () => {
+    expect([0, 4, 7].map(pc => chordToneRole(pc, 'major'))).toEqual(['root', 'third', 'fifth']);
+    expect([9, 0, 4].map(pc => chordToneRole(pc, 'minor'))).toEqual(['root', 'third', 'fifth']);
+    expect(chordToneRole(2, 'major')).toBeNull(); // D is a scale tone, not a chord tone
+    expect(chordToneRole(1, 'major')).toBeNull(); // C# is outside the key
+  });
+
+  it('every CAGED box contains a full tonic chord: root, 3rd and 5th', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (const box of [...SCALE_BOXES, ...PENTATONIC_BOXES]) {
+        const roles = new Set(
+          box.frets.flatMap((offs, si) => offs.map(o => chordToneRole(pitchClassAt(si, box.baseFret + o), mode))),
+        );
+        expect(roles.has('root') && roles.has('third') && roles.has('fifth')).toBe(true);
+      }
+    }
+  });
+
+  it('maps the whole neck: 7 scale notes, 3 of them chord tones', () => {
+    const tones = neckChordToneMap('major');
+    expect(new Set(tones.map(t => t.label))).toEqual(new Set(['R', '2', '3', '4', '5', '6', '7']));
+    expect(tones.every(t => t.fret >= 0 && t.fret <= 12)).toBe(true);
+    const chordPcs = new Set(
+      tones.filter(t => t.chordTone).map(t => pitchClassAt(t.stringIndex, t.fret)),
+    );
+    expect(chordPcs).toEqual(new Set([0, 4, 7]));
+    // low E string, frets 0-12 in C major: E F G A B C D E → 8 notes
+    expect(tones.filter(t => t.stringIndex === 0)).toHaveLength(8);
+  });
+
+  it('keeps only pentatonic notes when asked', () => {
+    const labels = new Set(neckChordToneMap('minor', true).map(t => t.label));
+    expect(labels).toEqual(new Set(['R', '♭3', '4', '5', '♭7']));
+  });
+});

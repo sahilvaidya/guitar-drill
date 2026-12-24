@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import Svg, { Line, Circle, Text as SvgText, Rect } from 'react-native-svg';
-import { CagedBox, KeyMode, degreeLabel, pitchClassAt } from '@/domain/cagedShapes';
+import { CagedBox, KeyMode, chordToneRole, degreeLabel, pitchClassAt } from '@/domain/cagedShapes';
 import { GUITAR_STRINGS } from '@/domain/guitarString';
 
 // ─── Layout constants ────────────────────────────────────────────────────────
@@ -33,9 +33,26 @@ interface Props {
   box: CagedBox;
   mode: KeyMode;
   color: string;
+  /** Emphasise the tonic chord's tones (R, 3rd, 5th) and fade the other scale tones. */
+  chordTones?: boolean;
 }
 
-export default function ScaleBoxDiagramView({ box, mode, color }: Props) {
+const FADED_FILL = 'rgba(0,0,0,0.06)';
+const FADED_TEXT = 'rgba(0,0,0,0.3)';
+
+function dotStyle(
+  pc: number, isRoot: boolean, mode: KeyMode, color: string, chordTones: boolean,
+): { fill: string; text: string; ring: boolean } {
+  if (!chordTones) {
+    return { fill: isRoot ? color : color + '28', text: isRoot ? '#fff' : color, ring: isRoot };
+  }
+  const role = chordToneRole(pc, mode);
+  if (role === 'root') return { fill: color, text: '#fff', ring: true };
+  if (role) return { fill: color + '99', text: '#fff', ring: false };
+  return { fill: FADED_FILL, text: FADED_TEXT, ring: false };
+}
+
+export default function ScaleBoxDiagramView({ box, mode, color, chordTones = false }: Props) {
   return (
     <View style={styles.wrapper}>
       <Svg width={W} height={H}>
@@ -103,11 +120,12 @@ export default function ScaleBoxDiagramView({ box, mode, color }: Props) {
             const cx = dotX(offset);
             const cy = stringY(si);
             const fontSize = label.length > 1 ? 8 : 10;
+            const dot = dotStyle(pc, isRoot, mode, color, chordTones);
 
             return (
               <React.Fragment key={`${si}-${offset}`}>
-                <Circle cx={cx} cy={cy} r={DOT_R} fill={isRoot ? color : color + '28'} />
-                {isRoot && (
+                <Circle cx={cx} cy={cy} r={DOT_R} fill={dot.fill} />
+                {dot.ring && (
                   <Circle
                     cx={cx} cy={cy} r={DOT_R}
                     fill="none"
@@ -120,7 +138,7 @@ export default function ScaleBoxDiagramView({ box, mode, color }: Props) {
                   y={cy + fontSize * 0.38}
                   fontSize={fontSize}
                   fontWeight="700"
-                  fill={isRoot ? '#fff' : color}
+                  fill={dot.text}
                   textAnchor="middle"
                 >
                   {label}

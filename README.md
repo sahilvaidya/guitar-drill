@@ -82,6 +82,9 @@ as roadmap items are completed.
 - **CAGED System**: the five pentatonic boxes and five full scale positions
   up the neck, with a Major/Minor toggle that relabels every scale degree
   for the relative key — plus harmonized two-string thirds and sixths runs.
+  A "Highlight chord tones" switch colours the tonic chord's root, 3rd and
+  5th in every box (other scale notes fade back) and adds a full-neck map
+  showing how the five chord shapes join up.
 - **Scales**: pick a root and a scale (major, natural minor, major or
   minor pentatonic, blues) and see every note of it from the nut to the
   12th fret, labelled by degree or by note name, roots in orange. The Drill
