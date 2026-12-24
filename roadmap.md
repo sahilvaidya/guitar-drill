@@ -104,6 +104,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Scale Degrees drill** (`app/scale-degrees.tsx`, Practice tab): one of the five CAGED full-scale positions, moved into a random key so it fits frets 0–12 (`boxShiftForKey`), drawn with the root orange and other notes grey; one note is purple — name its degree. Major keys (1–7) or minor keys (1 2 ♭3 4 5 ♭6 ♭7), relative-minor framing of the same boxes. Degrees come from the canonical pitch class, tested against every key × box × mode. Domain `src/domain/scaleDegreeDrill.ts`; store via the new `createAnswerDrill` factory (`src/store/useAnswerDrill.ts`) with the shared `AnswerDrillLayout` screen layout; lifetime stats `scalePatternStats` (reset with the others)
 
+- **Progression Trainer** (`app/progression-trainer.tsx`, Practice tab): eight progressions (five major: I–IV–V, ii–V–I, I–V–vi–IV, I–vi–IV–V, vi–IV–I–V; three minor: i–iv–v, i–VI–III–VII, i–VII–VI–VII) in a random key, with a Major / Minor keys switch. For each chord in order the player taps one note per string (tap again to mute) and checks; a voicing passes with 3+ strings, only chord tones, and every chord tone present, otherwise it says which notes are wrong or missing. The previous voicing stays grey, a note appears when the hand jumps more than 4 frets, and a hint reveals the chord names plus the nearest G·B·e triad (reusing the Chord Numbers `placeDiatonicTriads` mapping). Domain `src/domain/progressionTrainer.ts` (tested: every hint triad is a valid voicing for every progression in every key), store `src/store/useProgressionTrainer.ts`; session counts only
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -121,11 +123,9 @@ All near-term goals are complete; see the Later Roadmap.
 
 ### Bonus
 
-- **Chord progression trainer** — show a progression (e.g. ii–V–I in G) and let the user practice finding the chord voicings up the neck in sequence. Teaches functional harmony and common movement patterns.
-
 - **Chord naming quiz** — show a chord shape on the fretboard, ask the user to name it (the reverse of the Chord Detector tool; detection logic in `src/domain/chordDetect.ts` can generate and validate prompts).
 - Chord builder mode: give a chord name, ask the user to place the notes
 
 ## Next Agent Task
 
-Build the **Chord progression trainer** from the Later Roadmap: show a progression (e.g. ii–V–I in G) and practise finding its voicings up the neck in order. Add tests, then update this file and `README.md`.
+Build the **Chord naming quiz** from the Later Roadmap: show a chord shape on the fretboard and ask for its name (reverse of the Chord Detector; `chordDetect.ts` validates). Add tests, then update this file and `README.md`.

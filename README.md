@@ -46,6 +46,12 @@ as roadmap items are completed.
   random key, roots in orange, with one note picked out in purple; name its
   degree (1–7, or 1 2 ♭3 4 5 ♭6 ♭7 in minor keys). Bridges theory words
   to places on the neck.
+- **Progression Trainer**: get a common progression in a random key —
+  I–IV–V, ii–V–I, I–V–vi–IV, I–vi–IV–V, vi–IV–I–V, or minor-key loops like
+  i–VI–III–VII — and play it chord by chord: tap a voicing on the neck
+  (one note per string) and Check. Your last chord stays in grey so you can
+  look for a nearby shape; stuck, and it shows the chord names and a
+  top-string triad to try.
 - **Chord Numbers**: get a random key (major or minor) and a short numbered
   progression — 2 to 5 chords drawn from the scale degrees 1–7, always
   anchored to the root (1) — then find each chord on the neck. Reveal the
