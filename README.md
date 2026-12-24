@@ -12,6 +12,14 @@ as roadmap items are completed.
 
 ### Practice
 
+- **Review (spaced repetition)**: a daily review of what you're learning,
+  scheduled with an SM-2 style algorithm so each item comes back just
+  before you'd forget it — 1 day, then 6, then longer as you keep getting
+  it right; a miss brings it back tomorrow (and once more at the end of the
+  session). Notes you miss in Note Finder, triads you miss in Triads
+  practice and chord charts you star in Study join the deck by themselves;
+  a new deck starts with the natural notes on the two bass strings. The
+  Practice tab shows how many are due today.
 - **Note Identification — Training**: a fretboard position is highlighted;
   name the note. Immediate feedback, retry on a miss, auto-advance on a hit.
   An adaptive engine weights recently-missed positions 5× so your weak spots

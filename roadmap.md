@@ -94,6 +94,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Triad practice drill** (Triads › Practice, `src/components/TriadPracticeView.tsx`): names a triad (root + quality, colour-coded, with its formula) and you tap its three notes in any order on a 12-button chromatic grid (accidentals show both spellings, C♯/D♭); found notes fill three slots, a wrong note flashes red and keeps the prompt; a solve shows the triad spelled for its key and auto-advances after 1.5s. Sets: major & minor (24) or all four qualities (48), persisted. Adaptive weighting mirrors the Note Finder: each recent miss (last 20, one per prompt) adds 4 to a triad's base weight of 1; never the same triad twice in a row. Domain `src/domain/triadPractice.ts`, store `src/store/useTriadPractice.ts`, stats/misses/set in `statsStore.ts` (stats and misses reset with the others)
 
+- **Spaced repetition review** (`app/review.tsx`, "Review · N due today" card at the top of the Practice tab, refreshed on focus): an SM-2 deck (`src/domain/spacedRepetition.ts`: ease 2.5 / min 1.3, intervals 1 → 6 → ×ease, a miss resets reps and is due tomorrow) of three item kinds — fret positions (name the note, 12 choices), triads (pick the spelled notes among the four qualities) and chord charts (name the chord, 3 distractors). Due dates are local calendar days. Each sitting takes up to 20 due items, most overdue first; a first-try miss lapses the item and repeats it once at the end; correct first try grades 4. The deck grows by itself from Note Finder recent misses, Triad practice misses and starred chord charts; an empty deck starts with the 14 natural notes on the low E and A strings. Store `src/store/useReview.ts`, deck persisted as `reviewDeck` in `statsStore.ts` (reset with the other stats). Goal 1 (practice / remember what you know) is complete
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -104,10 +106,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 - Unit tests cover domain, prompt, stats, and persistence behavior
 
 ## Near-Term Roadmap
-
-### Goal 1 — Practice / remember what you know
-
-- **Spaced repetition / review sessions** — a "Review" entry point (on the Home or Practice tab) that surfaces items due today based on a lightweight SRS schedule (e.g. SM-2 variant). Each item is a fret position, chord shape, or scale pattern. Review history stored in AsyncStorage alongside existing stats. Complements the existing adaptive engine (which weights by miss frequency) with a time-based forgetting curve.
 
 ### Goal 5 — Practice log and recommendations
 
@@ -128,4 +126,4 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ## Next Agent Task
 
-Build **Spaced repetition review** (Goal 1): a Review entry on the Practice tab that surfaces items due today on an SM-2-style schedule (fret positions, chord shapes, triads), with review history in AsyncStorage. Add tests, then update this file and `README.md`.
+Build the **Practice log** (Goal 5): user-entered sessions (date, minutes, category, optional song, notes) with quick-add from the Practice tab and a one-tap "log it" after Practice a Random Song; pure domain `src/domain/practiceLog.ts`, store and screen. Add tests, then update this file and `README.md`.
