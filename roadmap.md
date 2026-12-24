@@ -82,6 +82,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **CAGED chord-tone overlays**: a "Highlight chord tones" switch on the CAGED Pentatonic and Scale segments. Each box's root, 3rd (♭3 in minor) and 5th stay coloured while the other scale tones fade, and a full-neck map (frets 0–12, `FretboardView` with the new `compactDots` prop so neighbouring-fret notes don't overlap) shows the tonic chord tones across the five connected shapes. Domain `chordToneRole` + `neckChordToneMap` in `src/domain/cagedShapes.ts`; `ScaleBoxDiagramView` gained a `chordTones` prop; tests check every box holds a complete tonic triad
 
+- **Fretboard Intervals drill** (`app/intervals.tsx`, Practice tab): *Name it* — an orange root and a blue target (same or higher string, at most `MAX_SPAN` = 4 frets apart, both inside the Settings fret range) and an answer grid of interval names; *Find it* — root plus a spelled-out interval name, tap any position sounding exactly that interval above (octave-exact via MIDI pitch); wrong taps flash red, a hit reveals every correct position in green; 1.5s auto-advance. Interval sets: major-scale (M2 M3 P4 P5 M6 M7 P8) or all 12; no immediate interval repeats. Domain `src/domain/interval.ts` (reuses `earInterval.ts` names/sizes; `midiAt`, `intervalBetween`, `positionsForInterval`, `generateFretIntervalPrompt`), store `src/store/useFretIntervalDrill.ts`, lifetime stats + settings in `statsStore.ts` (`fretIntervalStats` resets with the other stats). Practice tab is now scrollable
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -92,10 +94,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 - Unit tests cover domain, prompt, stats, and persistence behavior
 
 ## Near-Term Roadmap
-
-### Goal 2 — Learn fretboard and chords better
-
-- **Interval recognition drill** — a new drill mode (Practice tab). Two fret positions are highlighted; the user names the interval (e.g. P5, M3, m7). Alternatively: given a root position, tap the fret that is a specified interval away. Covers all diatonic intervals; chromatic optional. New domain file `src/domain/interval.ts`; new drill screen `app/intervals.tsx`.
 
 ### Goal 4 — Ear training expansion
 

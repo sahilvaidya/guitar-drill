@@ -28,6 +28,12 @@ as roadmap items are completed.
   chord live. Recognizes major, minor, dim, dim7, 7, maj7, m7, sus2 and sus4,
   including shell voicings (omitted 5th) and slash chords (C/E, D/F#) when
   the bass isn't the root.
+- **Fretboard Intervals**: two ways to learn interval shapes on the neck.
+  *Name it* shows an orange root and a blue note within a four-fret stretch
+  and asks for the interval (M3, P5, m7 …). *Find it* shows a root and an
+  interval name; tap any fret that sounds that interval above the root, and
+  every correct spot lights up. Choose the major-scale intervals or all 12;
+  uses your Settings fret range.
 - **Chord Numbers**: get a random key (major or minor) and a short numbered
   progression — 2 to 5 chords drawn from the scale degrees 1–7, always
   anchored to the root (1) — then find each chord on the neck. Reveal the
