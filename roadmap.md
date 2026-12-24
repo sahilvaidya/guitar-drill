@@ -106,6 +106,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Progression Trainer** (`app/progression-trainer.tsx`, Practice tab): eight progressions (five major: I–IV–V, ii–V–I, I–V–vi–IV, I–vi–IV–V, vi–IV–I–V; three minor: i–iv–v, i–VI–III–VII, i–VII–VI–VII) in a random key, with a Major / Minor keys switch. For each chord in order the player taps one note per string (tap again to mute) and checks; a voicing passes with 3+ strings, only chord tones, and every chord tone present, otherwise it says which notes are wrong or missing. The previous voicing stays grey, a note appears when the hand jumps more than 4 frets, and a hint reveals the chord names plus the nearest G·B·e triad (reusing the Chord Numbers `placeDiatonicTriads` mapping). Domain `src/domain/progressionTrainer.ts` (tested: every hint triad is a valid voicing for every progression in every key), store `src/store/useProgressionTrainer.ts`; session counts only
 
+- **Name That Chord** (`app/chord-naming.tsx`, Practice tab): a chart from the Chord Shapes library (19 open / 7th / sus shapes, or those plus every E-, A-family barre and power chord in all 12 keys — 163 charts) with its name hidden; pick from four choices (the answer, two other qualities on the same root, and the same quality on another root). Every chart is verified against the Chord Detector in tests. A solved chart can be starred into Saved Shapes. Domain `src/domain/chordNaming.ts`, store via `createAnswerDrill`, stats `chordNamingStats` (reset with the others)
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -123,9 +125,8 @@ All near-term goals are complete; see the Later Roadmap.
 
 ### Bonus
 
-- **Chord naming quiz** — show a chord shape on the fretboard, ask the user to name it (the reverse of the Chord Detector tool; detection logic in `src/domain/chordDetect.ts` can generate and validate prompts).
 - Chord builder mode: give a chord name, ask the user to place the notes
 
 ## Next Agent Task
 
-Build the **Chord naming quiz** from the Later Roadmap: show a chord shape on the fretboard and ask for its name (reverse of the Chord Detector; `chordDetect.ts` validates). Add tests, then update this file and `README.md`.
+Build **Chord builder mode** from the Later Roadmap: give a chord name and have the player place its notes on the fretboard, validated with `chordDetect.ts`. Add tests, then update this file and `README.md`.
