@@ -108,6 +108,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Name That Chord** (`app/chord-naming.tsx`, Practice tab): a chart from the Chord Shapes library (19 open / 7th / sus shapes, or those plus every E-, A-family barre and power chord in all 12 keys — 163 charts) with its name hidden; pick from four choices (the answer, two other qualities on the same root, and the same quality on another root). Every chart is verified against the Chord Detector in tests. A solved chart can be starred into Saved Shapes. Domain `src/domain/chordNaming.ts`, store via `createAnswerDrill`, stats `chordNamingStats` (reset with the others)
 
+- **Chord Builder** (`app/chord-builder.tsx`, Practice tab): a chord name and formula (triads & sus, or + dom7 / maj7 / m7 / dim7) in a random root; tap one note per string and Check. `checkBuild` (`src/domain/chordBuilder.ts`) passes when the Chord Detector hears the target root + quality among its readings — inversions (reported as slash chords) and 7ths without the 5th count — and otherwise names what it hears. "Show me a shape" reveals a library chart when one exists (open position preferred; tested to pass the check) and forfeits first-try credit. Store `src/store/useChordBuilder.ts`, stats `chordBuilderStats` (reset with the others). With this the Later Roadmap is complete
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -123,10 +125,8 @@ All near-term goals are complete; see the Later Roadmap.
 
 ## Later Roadmap
 
-### Bonus
-
-- Chord builder mode: give a chord name, ask the user to place the notes
+Every item on the original roadmap is built (see Completed Capabilities). Add new ideas here.
 
 ## Next Agent Task
 
-Build **Chord builder mode** from the Later Roadmap: give a chord name and have the player place its notes on the fretboard, validated with `chordDetect.ts`. Add tests, then update this file and `README.md`.
+None queued: the roadmap is complete. Pick up the next idea from the Later Roadmap once one is added.

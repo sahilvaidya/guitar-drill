@@ -102,6 +102,11 @@ export default function PracticeTab() {
           onPress={() => router.push('/chord-naming')}
         />
         <DrillCard
+          title="Chord Builder"
+          description="Get a chord name and place its notes on the fretboard, any voicing you like."
+          onPress={() => router.push('/chord-builder')}
+        />
+        <DrillCard
           title="Progression Trainer"
           description="Play common progressions (ii–V–I, I–V–vi–IV …) in any key, chord by chord on the neck."
           onPress={() => router.push('/progression-trainer')}

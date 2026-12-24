@@ -51,6 +51,11 @@ as roadmap items are completed.
   qualities so you learn to read the shape. Start with the open chords,
   then add every barre and power chord shape in all 12 keys. Star a chart
   after answering to keep it in Saved Shapes.
+- **Chord Builder**: the reverse of Name That Chord — you get a chord name
+  and its formula (say, Bm7: 1 · ♭3 · 5 · ♭7) and tap out any voicing on
+  the fretboard. The Chord Detector checks it, accepts inversions and 7ths
+  without the 5th, and tells you what you actually built if it's wrong.
+  "Show me a shape" offers a chart from the library when there is one.
 - **Progression Trainer**: get a common progression in a random key —
   I–IV–V, ii–V–I, I–V–vi–IV, I–vi–IV–V, vi–IV–I–V, or minor-key loops like
   i–VI–III–VII — and play it chord by chord: tap a voicing on the neck
