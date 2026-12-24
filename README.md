@@ -62,6 +62,10 @@ as roadmap items are completed.
 
 ### Study
 
+- **Saved Shapes**: tap the ☆ on any chord chart, triad shape, or CAGED box
+  to save it. Study › My Library › Saved Shapes keeps them in one list,
+  grouped by kind and drawn the same way, for quick review. Tap the star
+  again to remove one.
 - **Chord Shapes library**: classic chord charts for the open-position
   staples, open 7th chords, sus chords, E-family and A-family barre shapes
   (major, minor, 7, m7, maj7), and power chords. A root-note picker

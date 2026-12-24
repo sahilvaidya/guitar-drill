@@ -8,6 +8,28 @@ import {
 } from '@/domain/chordShapes';
 import { pitchDisplayName } from '@/domain/chordDetect';
 import ChordDiagramView from '@/components/ChordDiagramView';
+import SaveShapeButton from '@/components/SaveShapeButton';
+import { ChordDiagramSnapshot } from '@/domain/savedDiagram';
+
+/** A chord chart with a star in its top-right corner to save it. */
+function SavableChord({ diagram }: { diagram: ChordDiagramSnapshot }) {
+  return (
+    <View style={styles.savable}>
+      <ChordDiagramView
+        frets={diagram.frets}
+        fingers={diagram.fingers}
+        barre={diagram.barre}
+        baseFret={diagram.baseFret}
+        rootPc={diagram.rootPc}
+        name={diagram.name}
+        sublabel={diagram.sublabel}
+      />
+      <View style={styles.star}>
+        <SaveShapeButton diagram={diagram} size={18} />
+      </View>
+    </View>
+  );
+}
 
 const ALL_ROOTS = Array.from({ length: 12 }, (_, pc) => pc);
 // Chip order starting from C: C C# D Eb E F F# G Ab A Bb B
@@ -43,14 +65,17 @@ function OpenChordSection({
   return (
     <SectionCard title={title} subtitle={subtitle}>
       {shapes.map(shape => (
-        <ChordDiagramView
+        <SavableChord
           key={shape.label}
-          frets={shape.frets}
-          fingers={shape.fingers}
-          barre={shape.barre}
-          baseFret={1}
-          rootPc={shape.rootPc}
-          name={shape.label}
+          diagram={{
+            kind: 'chord',
+            name: shape.label,
+            frets: shape.frets,
+            fingers: shape.fingers,
+            barre: shape.barre,
+            baseFret: 1,
+            rootPc: shape.rootPc,
+          }}
         />
       ))}
     </SectionCard>
@@ -73,15 +98,18 @@ function MoveableChordSection({
       {shapes.map(shape => {
         const rootFret = rootFretFor(shape, rootPc);
         return (
-          <ChordDiagramView
+          <SavableChord
             key={shape.suffix + shape.shapeName}
-            frets={transposedFrets(shape, rootFret)}
-            fingers={shape.fingers}
-            barre={shape.barre && { ...shape.barre, fret: rootFret }}
-            baseFret={rootFret}
-            rootPc={rootPc}
-            name={moveableChordName(shape, rootPc)}
-            sublabel={shape.shapeName}
+            diagram={{
+              kind: 'chord',
+              name: moveableChordName(shape, rootPc),
+              sublabel: shape.shapeName,
+              frets: transposedFrets(shape, rootFret),
+              fingers: shape.fingers,
+              barre: shape.barre && { ...shape.barre, fret: rootFret },
+              baseFret: rootFret,
+              rootPc,
+            }}
           />
         );
       })}
@@ -96,7 +124,8 @@ export default function ChordsScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.intro}>
         The essential chord shapes. Root notes are orange; numbers show a standard
-        fingering. Moveable shapes follow the root you pick below.
+        fingering. Moveable shapes follow the root you pick below. Tap ☆ to save
+        a shape to Saved Shapes.
       </Text>
 
       <OpenChordSection
@@ -161,6 +190,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7' },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   intro: { fontSize: 13, color: '#8E8E93', lineHeight: 19, marginHorizontal: 4 },
+  savable: { position: 'relative' },
+  star: { position: 'absolute', bottom: -2, right: -2 },
 
   card: {
     backgroundColor: '#fff',

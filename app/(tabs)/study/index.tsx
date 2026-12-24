@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSavedShapes } from '@/store/useSavedShapes';
 
 interface StudyTopicCardProps {
   title: string;
@@ -47,6 +48,10 @@ function StudyTopicCard({
 
 export default function StudyHomeScreen() {
   const router = useRouter();
+  const savedCount = useSavedShapes(s => s.saved.length);
+  const ensureSavedLoaded = useSavedShapes(s => s.ensureLoaded);
+
+  React.useEffect(() => { ensureSavedLoaded(); }, [ensureSavedLoaded]);
 
   return (
     <ScrollView
@@ -54,6 +59,18 @@ export default function StudyHomeScreen() {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
     >
+      <Text style={styles.sectionHeader}>My Library</Text>
+      <StudyTopicCard
+        title="Saved Shapes"
+        description={
+          savedCount === 0
+            ? 'Star any chord, triad, or CAGED box to keep it here.'
+            : `${savedCount} saved shape${savedCount === 1 ? '' : 's'} for quick review.`
+        }
+        icon="star"
+        onPress={() => router.push('/study/saved')}
+      />
+
       <Text style={styles.sectionHeader}>Chords</Text>
       <StudyTopicCard
         title="Chord Shapes"

@@ -17,6 +17,7 @@ import {
 } from '@/domain/triad';
 import { TRIAD_SHAPES, TRIAD_STRING_SETS, TriadStringSetId } from '@/domain/triadShapes';
 import TriadDiagramView from '@/components/TriadDiagramView';
+import SaveShapeButton from '@/components/SaveShapeButton';
 
 // C (pitch class 0) is used for the example notes row
 const EXAMPLE_ROOT = 0;
@@ -61,7 +62,13 @@ function TriadCard({ quality, stringSetId }: { quality: TriadQuality; stringSetI
         contentContainerStyle={styles.diagramsRow}
       >
         {shapes.map((shape, i) => (
-          <TriadDiagramView key={i} shape={shape} color={color} strings={stringSet.strings} />
+          <View key={i} style={styles.savableDiagram}>
+            <TriadDiagramView shape={shape} color={color} strings={stringSet.strings} />
+            <SaveShapeButton
+              diagram={{ kind: 'triad', quality, stringSetId, shape }}
+              size={18}
+            />
+          </View>
         ))}
       </ScrollView>
     </View>
@@ -147,6 +154,7 @@ const styles = StyleSheet.create({
     fontSize: 11, fontWeight: '700', letterSpacing: 0.5,
     textTransform: 'uppercase', marginTop: 2,
   },
+  savableDiagram: { alignItems: 'center', gap: 2 },
   diagramsRow: {
     flexDirection: 'row',
     gap: 10,
