@@ -219,3 +219,51 @@ describe('spot checks — known fret positions (strings456 / E·A·D)', () => {
     expect(high).toBe(7); // G (perfect 5th)
   });
 });
+
+describe('baseFretForShape / triadFrets (root-note picker)', () => {
+  const {
+    TRIAD_SHAPES: SHAPES, TRIAD_STRING_INDEXES, baseFretForShape, triadFrets,
+  } = require('@/domain/triadShapes') as typeof import('@/domain/triadShapes');
+  const { GUITAR_STRINGS } = require('@/domain/guitarString') as typeof import('@/domain/guitarString');
+  const { TRIAD_INTERVALS } = require('@/domain/triad') as typeof import('@/domain/triad');
+
+  it('matches the hand-checked C voicings on G·B·e', () => {
+    const [root, first, second] = SHAPES.strings123.major;
+    expect(triadFrets(root, 'strings123', 0)).toEqual([5, 5, 3]);
+    expect(triadFrets(first, 'strings123', 0)).toEqual([9, 8, 8]);
+    expect(triadFrets(second, 'strings123', 0)).toEqual([0, 1, 0]);
+    expect(baseFretForShape(second, 'strings123', 0)).toBe(0); // open position
+    expect(triadFrets(SHAPES.strings123.minor[1], 'strings123', 0)).toEqual([8, 8, 8]);
+  });
+
+  it('places G major on G·B·e at the known frets', () => {
+    const [root, first, second] = SHAPES.strings123.major;
+    expect(triadFrets(root, 'strings123', 7)).toEqual([12, 12, 10]);
+    expect(triadFrets(first, 'strings123', 7)).toEqual([4, 3, 3]);
+    expect(triadFrets(second, 'strings123', 7)).toEqual([7, 8, 7]);
+  });
+
+  it('places A minor root position on E·A·D at fret 5', () => {
+    expect(triadFrets(SHAPES.strings456.minor[0], 'strings456', 9)).toEqual([5, 3, 2]);
+  });
+
+  it('always sounds the right triad for every set, quality, inversion and root', () => {
+    for (const setId of Object.keys(SHAPES) as (keyof typeof SHAPES)[]) {
+      for (const quality of Object.keys(SHAPES[setId]) as (keyof typeof TRIAD_INTERVALS)[]) {
+        for (const shape of SHAPES[setId][quality]) {
+          for (let rootPc = 0; rootPc < 12; rootPc++) {
+            const base = baseFretForShape(shape, setId, rootPc);
+            expect(base).toBeGreaterThanOrEqual(0);
+            expect(base).toBeLessThan(12);
+            const frets = triadFrets(shape, setId, rootPc);
+            const pcs = frets.map((f, i) => (GUITAR_STRINGS[TRIAD_STRING_INDEXES[setId][i]].openPitchClass + f) % 12);
+            const expected = TRIAD_INTERVALS[quality].map(iv => (rootPc + iv) % 12);
+            expect(new Set(pcs)).toEqual(new Set(expected));
+            const rootSlot = shape.roles.indexOf('R');
+            expect(pcs[rootSlot]).toBe(rootPc);
+          }
+        }
+      }
+    }
+  });
+});

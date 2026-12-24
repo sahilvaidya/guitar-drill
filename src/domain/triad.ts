@@ -1,4 +1,5 @@
 import { NoteName, noteNameFromPitchClass } from './noteName';
+import { spellNotes } from './musicTheory';
 
 export type TriadQuality = 'major' | 'minor' | 'diminished' | 'augmented';
 
@@ -56,4 +57,10 @@ export function triadNotes(
     noteNameFromPitchClass(rootPitchClass + i1),
     noteNameFromPitchClass(rootPitchClass + i2),
   ];
+}
+
+/** Triad notes spelled for a root name, e.g. ('Eb', 'major') → Eb G Bb, ('C#', 'major') → C# E# G#. */
+export function spellTriad(root: string, quality: TriadQuality): [string, string, string] {
+  const [a, b, c] = spellNotes(root, TRIAD_INTERVALS[quality], [1, 3, 5]);
+  return [a, b, c];
 }

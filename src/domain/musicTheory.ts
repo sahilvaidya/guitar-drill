@@ -96,9 +96,17 @@ function spell(letter: string, targetPc: number): string {
 
 /** The notes of a scale spelled from a root, one letter per degree (root first). */
 export function spellScale(root: string, scale: ScaleDef): string[] {
+  return spellNotes(root, scale.semitones, scale.letterSteps);
+}
+
+/**
+ * Spell notes above a root given their semitone distances and letter steps
+ * (1 = root's letter, 3 = two letters up …), e.g. a triad is steps 1·3·5.
+ */
+export function spellNotes(root: string, semitones: number[], letterSteps: number[]): string[] {
   const { letterIndex, pitchClass } = parseRoot(root);
-  return scale.semitones.map((semis, i) => {
-    const letter = LETTERS[(letterIndex + scale.letterSteps[i] - 1) % 7];
+  return semitones.map((semis, i) => {
+    const letter = LETTERS[(letterIndex + letterSteps[i] - 1) % 7];
     return spell(letter, (pitchClass + semis) % 12);
   });
 }

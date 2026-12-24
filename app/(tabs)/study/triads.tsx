@@ -12,19 +12,31 @@ import {
   TRIAD_FORMULA,
   TRIAD_DESCRIPTION,
   TRIAD_COLOR,
-  triadNotes,
+  spellTriad,
   TriadQuality,
 } from '@/domain/triad';
-import { TRIAD_SHAPES, TRIAD_STRING_SETS, TriadStringSetId } from '@/domain/triadShapes';
+import {
+  TRIAD_SHAPES, TRIAD_STRING_SETS, TriadStringSetId, baseFretForShape,
+} from '@/domain/triadShapes';
+import { pitchDisplayName } from '@/domain/chordDetect';
 import TriadDiagramView from '@/components/TriadDiagramView';
 import SaveShapeButton from '@/components/SaveShapeButton';
 
-// C (pitch class 0) is used for the example notes row
-const EXAMPLE_ROOT = 0;
+const ALL_ROOTS = Array.from({ length: 12 }, (_, pc) => pc);
+const DEFAULT_ROOT = 0; // C
 
-function TriadCard({ quality, stringSetId }: { quality: TriadQuality; stringSetId: TriadStringSetId }) {
+function TriadCard({
+  quality,
+  stringSetId,
+  rootPc,
+}: {
+  quality: TriadQuality;
+  stringSetId: TriadStringSetId;
+  rootPc: number;
+}) {
   const color = TRIAD_COLOR[quality];
-  const notes = triadNotes(EXAMPLE_ROOT, quality);
+  const rootName = pitchDisplayName(rootPc);
+  const notes = spellTriad(rootName, quality);
   const stringSet = TRIAD_STRING_SETS.find(s => s.id === stringSetId)!;
   const shapes = TRIAD_SHAPES[stringSetId][quality];
 
@@ -43,7 +55,7 @@ function TriadCard({ quality, stringSetId }: { quality: TriadQuality; stringSetI
 
       {/* Example notes in C */}
       <View style={styles.exampleRow}>
-        <Text style={styles.exampleLabel}>Example (C):</Text>
+        <Text style={styles.exampleLabel}>Example ({rootName}):</Text>
         <View style={styles.notePills}>
           {notes.map((note, i) => (
             <View key={i} style={[styles.notePill, { backgroundColor: color + '1A' }]}>
@@ -61,15 +73,23 @@ function TriadCard({ quality, stringSetId }: { quality: TriadQuality; stringSetI
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.diagramsRow}
       >
-        {shapes.map((shape, i) => (
-          <View key={i} style={styles.savableDiagram}>
-            <TriadDiagramView shape={shape} color={color} strings={stringSet.strings} />
-            <SaveShapeButton
-              diagram={{ kind: 'triad', quality, stringSetId, shape }}
-              size={18}
-            />
-          </View>
-        ))}
+        {shapes.map((shape, i) => {
+          const baseFret = baseFretForShape(shape, stringSetId, rootPc);
+          return (
+            <View key={i} style={styles.savableDiagram}>
+              <TriadDiagramView
+                shape={shape}
+                color={color}
+                strings={stringSet.strings}
+                baseFret={baseFret}
+              />
+              <SaveShapeButton
+                diagram={{ kind: 'triad', quality, stringSetId, shape, rootPc, baseFret }}
+                size={18}
+              />
+            </View>
+          );
+        })}
       </ScrollView>
     </View>
   );
@@ -77,9 +97,30 @@ function TriadCard({ quality, stringSetId }: { quality: TriadQuality; stringSetI
 
 export default function TriadsScreen() {
   const [stringSetId, setStringSetId] = useState<TriadStringSetId>('strings123');
+  const [rootPc, setRootPc] = useState(DEFAULT_ROOT);
 
   return (
     <View style={styles.container}>
+      {/* Root-note picker */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.stringSetWrapper}
+        contentContainerStyle={styles.rootRow}
+      >
+        {ALL_ROOTS.map(pc => (
+          <Pressable
+            key={pc}
+            style={[styles.rootChip, rootPc === pc && styles.rootChipActive]}
+            onPress={() => setRootPc(pc)}
+          >
+            <Text style={[styles.rootChipText, rootPc === pc && styles.rootChipTextActive]}>
+              {pitchDisplayName(pc)}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
       {/* String-set picker */}
       <ScrollView
         horizontal
@@ -107,7 +148,7 @@ export default function TriadsScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {TRIAD_QUALITIES.map(quality => (
-          <TriadCard key={quality} quality={quality} stringSetId={stringSetId} />
+          <TriadCard key={quality} quality={quality} stringSetId={stringSetId} rootPc={rootPc} />
         ))}
       </ScrollView>
     </View>
@@ -116,6 +157,13 @@ export default function TriadsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7' },
+
+  // Root picker
+  rootRow: { paddingHorizontal: 16, paddingTop: 12, gap: 6 },
+  rootChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#fff' },
+  rootChipActive: { backgroundColor: '#007AFF' },
+  rootChipText: { fontSize: 14, fontWeight: '600', color: '#1C1C1E' },
+  rootChipTextActive: { color: '#fff' },
 
   // String-set picker
   stringSetWrapper: { flexGrow: 0 },

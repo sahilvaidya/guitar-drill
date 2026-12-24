@@ -2,6 +2,7 @@ import { Barre } from './chordShapes';
 import { NoteRole, TriadShape, TriadStringSetId, TRIAD_STRING_SETS } from './triadShapes';
 import { CagedBox, KeyMode } from './cagedShapes';
 import { TRIAD_LABEL, TRIAD_QUALITIES, TriadQuality } from './triad';
+import { pitchDisplayName } from './chordDetect';
 
 /**
  * Self-contained snapshots of the reference diagrams the user can star
@@ -82,7 +83,9 @@ export function diagramTitle(d: DiagramSnapshot): string {
     case 'chord':
       return d.name;
     case 'triad':
-      return `${TRIAD_LABEL[d.quality]} triad`;
+      return d.rootPc === undefined
+        ? `${TRIAD_LABEL[d.quality]} triad`
+        : `${pitchDisplayName(d.rootPc)} ${TRIAD_LABEL[d.quality].toLowerCase()} triad`;
     case 'scaleBox': {
       const shape = d.mode === 'major' ? d.box.majorShape : d.box.minorShape;
       return `${shape} shape ${FAMILY_LABEL[d.family]}`;

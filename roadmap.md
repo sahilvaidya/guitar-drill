@@ -84,6 +84,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Fretboard Intervals drill** (`app/intervals.tsx`, Practice tab): *Name it* — an orange root and a blue target (same or higher string, at most `MAX_SPAN` = 4 frets apart, both inside the Settings fret range) and an answer grid of interval names; *Find it* — root plus a spelled-out interval name, tap any position sounding exactly that interval above (octave-exact via MIDI pitch); wrong taps flash red, a hit reveals every correct position in green; 1.5s auto-advance. Interval sets: major-scale (M2 M3 P4 P5 M6 M7 P8) or all 12; no immediate interval repeats. Domain `src/domain/interval.ts` (reuses `earInterval.ts` names/sizes; `midiAt`, `intervalBetween`, `positionsForInterval`, `generateFretIntervalPrompt`), store `src/store/useFretIntervalDrill.ts`, lifetime stats + settings in `statsStore.ts` (`fretIntervalStats` resets with the other stats). Practice tab is now scrollable
 
+- **Triads root-note picker**: a row of 12 root chips above the string-set picker on the Triads screen (default C). Every shape diagram moves to its real position (`baseFretForShape` / `triadFrets` in `src/domain/triadShapes.ts`, with `TRIAD_STRING_INDEXES`; "open pos." or "from fret N" under each diagram), the "Example (X):" pills show the triad spelled for the key (`spellTriad` in `triad.ts`, via the new `spellNotes` in `musicTheory.ts`, e.g. C# E# G#), and starring a shape saves it in that key. Tests verify every set × quality × inversion × root sounds the right triad with the root on the expected string
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -130,25 +132,4 @@ The Ear tab framework (section home with topic cards, offline tone synthesis in 
 
 ## Next Agent Task
 
-Add a **root-note picker** to the Triads reference screen so shapes can be browsed in any key.
-
-Context:
-- `app/(tabs)/study/triads.tsx` — the Triads screen; each quality card has a horizontally-scrollable row of 3 `TriadDiagramView` instances showing generic moveable shapes (G·B·e strings)
-- `src/domain/triadShapes.ts` — `TRIAD_SHAPES` with `offsets` + `roles` per shape; no key-specific logic yet
-- `src/domain/triad.ts` — `triadNotes(rootPitchClass, quality)` returns the 3 note names; `chromaticNotes` lists all 12 pitch classes
-
-Implementation order:
-1. Read this file and `CLAUDE.md`; review the files above
-2. **Root-note picker** — add to `triadShapes.ts` (or `triad.ts`): a helper `baseFretForShape(shape, rootPitchClass)` that, given a moveable shape and a root pitch class, returns the base fret where the root string lands on the neck (so the diagram can show the actual fret number)
-3. **Update `TriadDiagramView`** — add an optional `baseFret?: number` prop; when provided, show a small fret-number label to the left of the diagram (e.g. "5fr") so the player knows where to position their hand; omit label when `baseFret` is 0 (open position)
-4. **Root-note picker UI** — add a horizontally-scrollable row of 12 root buttons (A–G + accidentals, using natural names by default) at the top of the Reference section, above the quality cards; selected root stored in component state (default: C)
-5. **Wire up** — pass the selected root pitch class into each `TriadCard`; compute `baseFret` for each shape via the helper; pass it to `TriadDiagramView`; also update the "Example (C):" note pills row to reflect the selected root
-6. Add unit tests for `baseFretForShape` (verify fret numbers for a handful of root/shape combinations match known guitar positions)
-7. Update roadmap.md and commit
-
-Acceptance criteria:
-- Tapping "G" shows all shape diagrams shifted to the G position with correct fret numbers
-- "Example (C):" label updates to reflect the selected root (e.g. "Example (G):")
-- Note pills show the correct notes for the selected root
-- Open-position shapes (base fret = 0) omit the fret label
-- All existing tests still pass
+Build **Chord quality identification** in the Ear tab (Goal 4, first item): hear a strummed chord and name its quality. Follow the Interval Training pattern — domain file `src/domain/earChord.ts` → zustand store → screen `app/(tabs)/ear/chords.tsx`, with stats and settings in `statsStore.ts` — and add its card back to the Ear tab home. Add tests for the domain, synthesis and store, then update this file and `README.md`.

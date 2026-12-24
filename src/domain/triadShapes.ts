@@ -1,4 +1,5 @@
 import { TriadQuality } from './triad';
+import { GUITAR_STRINGS } from './guitarString';
 
 /**
  * The interval role a string plays within a triad shape.
@@ -179,3 +180,38 @@ export const TRIAD_SHAPES: Record<TriadStringSetId, Record<TriadQuality, TriadSh
     ],
   },
 };
+
+/** GUITAR_STRINGS indexes (0 = low E … 5 = high e) of each set, low to high — matches offsets order. */
+export const TRIAD_STRING_INDEXES: Record<TriadStringSetId, [number, number, number]> = {
+  strings123: [3, 4, 5],
+  strings234: [2, 3, 4],
+  strings345: [1, 2, 3],
+  strings456: [0, 1, 2],
+};
+
+/**
+ * Fret where a moveable shape starts (its offset-0 fret) when its root note is
+ * `rootPc`. 0 means open position; otherwise the lowest placement on the neck.
+ */
+export function baseFretForShape(
+  shape: TriadShape,
+  stringSetId: TriadStringSetId,
+  rootPc: number,
+): number {
+  const rootSlot = shape.roles.indexOf('R');
+  const stringIndex = TRIAD_STRING_INDEXES[stringSetId][rootSlot];
+  const open = GUITAR_STRINGS[stringIndex].openPitchClass;
+  const rootFret = (((rootPc - open) % 12) + 12) % 12;
+  const base = rootFret - shape.offsets[rootSlot];
+  return base < 0 ? base + 12 : base;
+}
+
+/** Absolute frets [low, mid, high] of a shape placed for a root. */
+export function triadFrets(
+  shape: TriadShape,
+  stringSetId: TriadStringSetId,
+  rootPc: number,
+): [number, number, number] {
+  const base = baseFretForShape(shape, stringSetId, rootPc);
+  return [base + shape.offsets[0], base + shape.offsets[1], base + shape.offsets[2]];
+}

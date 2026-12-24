@@ -84,7 +84,8 @@ as roadmap items are completed.
 - **Triads**: theory and all closed-position voicings (root position, 1st
   and 2nd inversion) for major, minor, diminished, and augmented triads,
   browsable across all four adjacent 3-string sets (e·B·G, B·G·D, A·D·G,
-  E·A·D).
+  E·A·D). Pick any root note and every shape moves to its real place on
+  the neck, with the starting fret shown and the notes spelled for the key.
 - **CAGED System**: the five pentatonic boxes and five full scale positions
   up the neck, with a Major/Minor toggle that relabels every scale degree
   for the relative key — plus harmonized two-string thirds and sixths runs.
