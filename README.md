@@ -58,6 +58,13 @@ as roadmap items are completed.
   the tab in its own app or browser. Nothing is downloaded or scraped; the
   app just stores the links.
 
+- **Practice Log**: write down what you practiced — the day, how many
+  minutes, a category (fretboard notes, ear training, chords, scales,
+  songs, technique, theory), an optional saved song and notes. Quick-add
+  from the Practice tab; after "Practice a Random Song" a one-tap "Log it"
+  prompt fills in the song for you. Sessions are listed day by day with
+  daily totals.
+
 ### Ear Training
 
 - **Interval Training**: hear two plucked notes and name the interval — from
