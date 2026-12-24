@@ -67,6 +67,12 @@ export default function EarHomeScreen() {
         icon="musical-note"
         onPress={() => router.push('/ear/notes')}
       />
+      <EarTopicCard
+        title="Chord Identification"
+        description="Hear a strummed chord and name its quality — major, minor, sus, 7ths and more."
+        icon="layers"
+        onPress={() => router.push('/ear/chords')}
+      />
     </ScrollView>
   );
 }

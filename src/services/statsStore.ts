@@ -11,6 +11,9 @@ import { StringSelection, ALL_STRINGS, normalizeStringSelection } from '@/domain
 import { NoteName } from '@/domain/noteName';
 import { FretPosition } from '@/domain/fretPosition';
 import type { FretIntervalMode, FretIntervalSet } from '@/domain/interval';
+import {
+  DEFAULT_EAR_CHORD_SETTINGS, EAR_CHORD_STYLES, EarChordSettings, EarChordStyle,
+} from '@/domain/earChord';
 
 const KEYS = {
   lifetimeStats: 'lifetimeStats',
@@ -27,6 +30,8 @@ const KEYS = {
   earNoteStats: 'earNoteStats',
   earNoteSettings: 'earNoteSettings',
   fretIntervalStats: 'fretIntervalStats',
+  earChordStats: 'earChordStats',
+  earChordSettings: 'earChordSettings',
   fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
@@ -47,6 +52,7 @@ const STAT_KEYS = [
   KEYS.earIntervalStats,
   KEYS.earNoteStats,
   KEYS.fretIntervalStats,
+  KEYS.earChordStats,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -548,4 +554,61 @@ export async function loadFretIntervalSettings(): Promise<FretIntervalSettings> 
 
 export async function saveFretIntervalSettings(settings: FretIntervalSettings): Promise<void> {
   await AsyncStorage.setItem(KEYS.fretIntervalSettings, JSON.stringify(settings));
+}
+
+// ── Ear chord identification ───────────────────────────────────────────────
+
+/** Same shape as the fretboard-interval stats: answers, correct, first-try solves, best streak. */
+export type EarChordLifetimeStats = FretIntervalLifetimeStats;
+
+export async function loadEarChordStats(): Promise<EarChordLifetimeStats> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.earChordStats);
+    if (!raw) return EMPTY_FRET_INTERVAL_STATS;
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      totalAnswers: num(r.totalAnswers),
+      correctAnswers: num(r.correctAnswers),
+      solvedFirstTry: num(r.solvedFirstTry),
+      bestStreak: num(r.bestStreak),
+    };
+  } catch {
+    return EMPTY_FRET_INTERVAL_STATS;
+  }
+}
+
+export async function recordEarChordAttempt(params: {
+  correct: boolean;
+  isFirstTry: boolean;
+  currentStreak: number;
+}): Promise<EarChordLifetimeStats> {
+  const s = await loadEarChordStats();
+  const updated: EarChordLifetimeStats = {
+    totalAnswers: s.totalAnswers + 1,
+    correctAnswers: s.correctAnswers + (params.correct ? 1 : 0),
+    solvedFirstTry: s.solvedFirstTry + (params.correct && params.isFirstTry ? 1 : 0),
+    bestStreak: Math.max(s.bestStreak, params.currentStreak),
+  };
+  await AsyncStorage.setItem(KEYS.earChordStats, JSON.stringify(updated));
+  return updated;
+}
+
+export async function loadEarChordSettings(): Promise<EarChordSettings> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.earChordSettings);
+    if (!raw) return DEFAULT_EAR_CHORD_SETTINGS;
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      level: EAR_LEVELS.includes(r.level as EarLevel) ? (r.level as EarLevel) : DEFAULT_EAR_CHORD_SETTINGS.level,
+      style: EAR_CHORD_STYLES.includes(r.style as EarChordStyle)
+        ? (r.style as EarChordStyle)
+        : DEFAULT_EAR_CHORD_SETTINGS.style,
+    };
+  } catch {
+    return DEFAULT_EAR_CHORD_SETTINGS;
+  }
+}
+
+export async function saveEarChordSettings(settings: EarChordSettings): Promise<void> {
+  await AsyncStorage.setItem(KEYS.earChordSettings, JSON.stringify(settings));
 }

@@ -224,3 +224,45 @@ describe('renderNoteWav', () => {
     expect(wav.length).toBe(44 + expectedSamples * 2);
   });
 });
+
+describe('chord synthesis', () => {
+  const {
+    renderChordTone, renderChordWav, mixPlucks, STRUM_STAGGER_SECONDS, ARPEGGIO_STEP_SECONDS, CHORD_RING_SECONDS,
+  } = require('@/services/toneSynth') as typeof import('@/services/toneSynth');
+
+  const leadIn = Math.round(LEAD_IN_SECONDS * SAMPLE_RATE);
+
+  it('strums four notes into one buffer with silence first and a bounded peak', () => {
+    const out = renderChordTone({ quality: 'major', rootMidi: 48, style: 'strum' });
+    const expectedLength = leadIn + Math.round(3 * STRUM_STAGGER_SECONDS * SAMPLE_RATE)
+      + Math.round(CHORD_RING_SECONDS * SAMPLE_RATE);
+    expect(out.length).toBe(expectedLength);
+    expect(rms(out, 0, leadIn)).toBe(0);
+    let peak = 0;
+    for (const v of out) peak = Math.max(peak, Math.abs(v));
+    expect(peak).toBeCloseTo(0.8, 5);
+  });
+
+  it('spreads an arpeggio so each later note starts later', () => {
+    const arp = renderChordTone({ quality: 'minor', rootMidi: 45, style: 'arpeggio' });
+    const strum = renderChordTone({ quality: 'minor', rootMidi: 45, style: 'strum' });
+    expect(arp.length).toBeGreaterThan(strum.length);
+    expect(arp.length).toBe(
+      leadIn + Math.round(3 * ARPEGGIO_STEP_SECONDS * SAMPLE_RATE) + Math.round(CHORD_RING_SECONDS * SAMPLE_RATE),
+    );
+  });
+
+  it('mixPlucks places each pluck at its onset', () => {
+    const out = mixPlucks([60, 72], [0, 0.5], 0.3);
+    const second = leadIn + Math.round(0.5 * SAMPLE_RATE);
+    // the gap between the first pluck ending (0.3s) and the second starting (0.5s) is silent
+    expect(rms(out, leadIn + Math.round(0.31 * SAMPLE_RATE), second - 10)).toBe(0);
+    expect(rms(out, second, second + 500)).toBeGreaterThan(0.01);
+  });
+
+  it('encodes a valid WAV', () => {
+    const wav = renderChordWav({ quality: 'dom7', rootMidi: 50, style: 'strum' });
+    expect(ascii(wav, 0, 4)).toBe('RIFF');
+    expect(ascii(wav, 8, 4)).toBe('WAVE');
+  });
+});
