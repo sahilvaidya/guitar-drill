@@ -102,6 +102,12 @@ export default function StudyHomeScreen() {
 
       <Text style={styles.sectionHeader}>Theory</Text>
       <StudyTopicCard
+        title="Scales"
+        description="See any scale across the whole neck, then drill its degrees."
+        icon="analytics"
+        onPress={() => router.push('/study/scales')}
+      />
+      <StudyTopicCard
         title="Scales & Keys"
         description="Major vs minor, the circle of fifths, and how to build any scale."
         icon="git-branch"

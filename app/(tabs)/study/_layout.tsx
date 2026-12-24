@@ -30,6 +30,10 @@ export default function StudyLayout() {
         options={{ title: 'Chord Shapes' }}
       />
       <Stack.Screen
+        name="scales"
+        options={{ title: 'Scales' }}
+      />
+      <Stack.Screen
         name="saved"
         options={{ title: 'Saved Shapes' }}
       />
