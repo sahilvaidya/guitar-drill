@@ -21,8 +21,6 @@ import TriadDiagramView from '@/components/TriadDiagramView';
 // C (pitch class 0) is used for the example notes row
 const EXAMPLE_ROOT = 0;
 
-type Section = 'reference' | 'practice';
-
 function TriadCard({ quality, stringSetId }: { quality: TriadQuality; stringSetId: TriadStringSetId }) {
   const color = TRIAD_COLOR[quality];
   const notes = triadNotes(EXAMPLE_ROOT, quality);
@@ -71,72 +69,40 @@ function TriadCard({ quality, stringSetId }: { quality: TriadQuality; stringSetI
 }
 
 export default function TriadsScreen() {
-  const [section, setSection] = useState<Section>('reference');
   const [stringSetId, setStringSetId] = useState<TriadStringSetId>('strings123');
 
   return (
     <View style={styles.container}>
-      {/* Segmented control */}
-      <View style={styles.segmentedWrapper}>
-        <View style={styles.segmented}>
-          {(['reference', 'practice'] as Section[]).map(s => (
-            <Pressable
-              key={s}
-              style={[styles.segment, section === s && styles.segmentActive]}
-              onPress={() => setSection(s)}
-            >
-              <Text style={[styles.segmentText, section === s && styles.segmentTextActive]}>
-                {s === 'reference' ? 'Reference' : 'Practice'}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
-      {/* Content */}
-      {section === 'reference' ? (
-        <>
-          {/* String-set picker */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.stringSetWrapper}
-            contentContainerStyle={styles.stringSetRow}
+      {/* String-set picker */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.stringSetWrapper}
+        contentContainerStyle={styles.stringSetRow}
+      >
+        {TRIAD_STRING_SETS.map(set => (
+          <Pressable
+            key={set.id}
+            style={[styles.stringSetChip, stringSetId === set.id && styles.stringSetChipActive]}
+            onPress={() => setStringSetId(set.id)}
           >
-            {TRIAD_STRING_SETS.map(set => (
-              <Pressable
-                key={set.id}
-                style={[styles.stringSetChip, stringSetId === set.id && styles.stringSetChipActive]}
-                onPress={() => setStringSetId(set.id)}
-              >
-                <Text
-                  style={[
-                    styles.stringSetChipText,
-                    stringSetId === set.id && styles.stringSetChipTextActive,
-                  ]}
-                >
-                  {set.label}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+            <Text
+              style={[
+                styles.stringSetChipText,
+                stringSetId === set.id && styles.stringSetChipTextActive,
+              ]}
+            >
+              {set.label}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
 
-          <ScrollView contentContainerStyle={styles.scrollContent}>
-            {TRIAD_QUALITIES.map(quality => (
-              <TriadCard key={quality} quality={quality} stringSetId={stringSetId} />
-            ))}
-          </ScrollView>
-        </>
-      ) : (
-        <View style={styles.practiceShell}>
-          <Text style={styles.practiceTitle}>Triad Practice</Text>
-          <Text style={styles.practiceSubtitle}>
-            Interactive drills for triads are coming soon.{'\n'}
-            You'll be able to drill triad spelling, shape recognition, and fretboard placement.
-          </Text>
-          {/* TODO: drill modes — triad spelling, shape recognition, fretboard placement */}
-        </View>
-      )}
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        {TRIAD_QUALITIES.map(quality => (
+          <TriadCard key={quality} quality={quality} stringSetId={stringSetId} />
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -144,30 +110,9 @@ export default function TriadsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7' },
 
-  // Segmented control
-  segmentedWrapper: { paddingHorizontal: 16, paddingVertical: 12 },
-  segmented: {
-    flexDirection: 'row',
-    backgroundColor: '#E5E5EA',
-    borderRadius: 10,
-    padding: 3,
-    gap: 3,
-  },
-  segment: {
-    flex: 1, paddingVertical: 7, borderRadius: 8,
-    alignItems: 'center', backgroundColor: 'transparent',
-  },
-  segmentActive: {
-    backgroundColor: '#fff',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.10, shadowRadius: 2, elevation: 2,
-  },
-  segmentText: { fontSize: 14, fontWeight: '500', color: '#1C1C1E' },
-  segmentTextActive: { fontWeight: '600', color: '#1C1C1E' },
-
   // String-set picker
   stringSetWrapper: { flexGrow: 0 },
-  stringSetRow: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
+  stringSetRow: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, gap: 8 },
   stringSetChip: {
     paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16,
     backgroundColor: '#E5E5EA',
@@ -209,10 +154,4 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
 
-  // Practice shell
-  practiceShell: {
-    flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12,
-  },
-  practiceTitle: { fontSize: 20, fontWeight: '700', color: '#1C1C1E', textAlign: 'center' },
-  practiceSubtitle: { fontSize: 15, color: '#8E8E93', textAlign: 'center', lineHeight: 22 },
 });
