@@ -85,6 +85,72 @@ export function secondMidi(prompt: EarIntervalPrompt): number {
     : prompt.rootMidi + semis;
 }
 
+// ─── Per-interval accuracy and adaptive weighting ────────────────────────────
+
+/** First-answer results per interval: how many prompts, how many answered right first time. */
+export interface IntervalTally {
+  prompts: number;
+  firstTry: number;
+}
+
+export type IntervalAccuracy = Partial<Record<IntervalName, IntervalTally>>;
+
+/** Each first-try miss adds this much weight; base weight is 1. */
+export const INTERVAL_MISS_BOOST = 4;
+
+/**
+ * Selection weight for an interval: 1 for intervals you always get, rising
+ * toward 1 + INTERVAL_MISS_BOOST as the share of first-try misses grows.
+ * One extra "virtual" correct answer keeps a single early miss from dominating.
+ */
+export function intervalWeight(tally: IntervalTally | undefined): number {
+  if (!tally || tally.prompts === 0) return 1;
+  const misses = tally.prompts - tally.firstTry;
+  return 1 + INTERVAL_MISS_BOOST * (misses / (tally.prompts + 1));
+}
+
+/** Records one prompt's first answer. */
+export function tallyFirstAnswer(
+  accuracy: IntervalAccuracy,
+  interval: IntervalName,
+  correct: boolean,
+): IntervalAccuracy {
+  const t = accuracy[interval] ?? { prompts: 0, firstTry: 0 };
+  return { ...accuracy, [interval]: { prompts: t.prompts + 1, firstTry: t.firstTry + (correct ? 1 : 0) } };
+}
+
+/** Share of first answers that were right, or null before any attempt. */
+export function intervalAccuracyRate(tally: IntervalTally | undefined): number | null {
+  return tally && tally.prompts > 0 ? tally.firstTry / tally.prompts : null;
+}
+
+/** The weakest interval among a set (lowest rate, at least `minPrompts` tries), or null. */
+export function weakestInterval(
+  accuracy: IntervalAccuracy,
+  set: IntervalName[],
+  minPrompts = 3,
+): IntervalName | null {
+  let worst: IntervalName | null = null;
+  let worstRate = 1;
+  for (const i of set) {
+    const t = accuracy[i];
+    if (!t || t.prompts < minPrompts) continue;
+    const rate = t.firstTry / t.prompts;
+    if (rate < worstRate) { worst = i; worstRate = rate; }
+  }
+  return worst;
+}
+
+function weightedPick<T>(items: T[], weights: number[], rng: () => number): T {
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = rng() * total;
+  for (let i = 0; i < items.length; i++) {
+    r -= weights[i];
+    if (r < 0) return items[i];
+  }
+  return items[items.length - 1];
+}
+
 export interface EarPromptConfig {
   direction: EarDirectionSetting;
   level: EarLevel;
@@ -100,13 +166,17 @@ export function generateEarIntervalPrompt(
   config: EarPromptConfig,
   rng: () => number = Math.random,
   previous?: EarIntervalPrompt,
+  /** When given, intervals you miss come up more often. */
+  accuracy?: IntervalAccuracy,
 ): EarIntervalPrompt {
   const pool = LEVEL_INTERVALS[config.level];
   let candidates = pool;
   if (previous && pool.length > 1) {
     candidates = pool.filter(i => i !== previous.interval);
   }
-  const interval = candidates[Math.floor(rng() * candidates.length) % candidates.length];
+  const interval = accuracy
+    ? weightedPick(candidates, candidates.map(i => intervalWeight(accuracy[i])), rng)
+    : candidates[Math.floor(rng() * candidates.length) % candidates.length];
   const direction = resolveDirection(config.direction, rng);
   const semis = INTERVAL_SEMITONES[interval];
 

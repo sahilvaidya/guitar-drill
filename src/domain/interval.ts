@@ -104,3 +104,33 @@ export function isCorrectTarget(prompt: FretIntervalPrompt, tapped: FretPosition
   return midiAt(tapped) === midiAt(prompt.root) + INTERVAL_SEMITONES[prompt.interval]
     && fretPositionId(tapped) !== fretPositionId(prompt.root);
 }
+
+/**
+ * A playable place on the neck for two pitches (MIDI): the pair of positions
+ * on two different strings when possible, with the smallest fret stretch, then
+ * the lowest frets. Null when either
+ * pitch can't be played in the range or the stretch would exceed MAX_SPAN.
+ */
+export function shapeForPitches(
+  first: number,
+  second: number,
+  range: FretRange = { start: 0, end: 12 },
+): [FretPosition, FretPosition] | null {
+  const all = positionsInRange(range);
+  const as = all.filter(p => midiAt(p) === first);
+  const bs = all.filter(p => midiAt(p) === second);
+  let best: [FretPosition, FretPosition] | null = null;
+  let bestScore = Infinity;
+  for (const a of as) {
+    for (const b of bs) {
+      if (fretPositionId(a) === fretPositionId(b)) continue;
+      const span = Math.abs(a.fret - b.fret);
+      if (span > MAX_SPAN) continue;
+      // Prefer two strings, so the notes can also ring together
+      const sameString = a.string.index === b.string.index ? 1000 : 0;
+      const score = sameString + span * 100 + Math.max(a.fret, b.fret);
+      if (score < bestScore) { bestScore = score; best = [a, b]; }
+    }
+  }
+  return best;
+}

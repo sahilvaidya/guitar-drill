@@ -97,3 +97,31 @@ describe('isCorrectTarget', () => {
     expect(isCorrectTarget(prompt, { string: D, fret: 3 })).toBe(false);
   });
 });
+
+describe('shapeForPitches', () => {
+  const { shapeForPitches } = require('@/domain/interval') as typeof import('@/domain/interval');
+
+  it('finds a compact two-string shape for the pitches', () => {
+    // C3 (48) and G3 (55): A string fret 3 + D string fret 5 (power-chord shape)
+    const shape = shapeForPitches(48, 55)!;
+    expect(shape.map(midiAt)).toEqual([48, 55]);
+    expect(shape[0].string.index).not.toBe(shape[1].string.index);
+    expect(Math.abs(shape[0].fret - shape[1].fret)).toBeLessThanOrEqual(MAX_SPAN);
+  });
+
+  it('handles descending pairs and every interval in the guitar register', () => {
+    for (let root = 40; root <= 64; root++) {
+      for (let semis = 1; semis <= 12; semis++) {
+        const up = shapeForPitches(root, root + semis);
+        expect(up).not.toBeNull();
+        expect(up!.map(midiAt)).toEqual([root, root + semis]);
+        const down = shapeForPitches(root + semis, root);
+        expect(down!.map(midiAt)).toEqual([root + semis, root]);
+      }
+    }
+  });
+
+  it('returns null for pitches off the neck', () => {
+    expect(shapeForPitches(30, 40)).toBeNull();
+  });
+});

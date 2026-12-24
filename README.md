@@ -58,7 +58,10 @@ as roadmap items are completed.
   correct answer shows a classic reference melody (Star Wars for a perfect
   5th, Here Comes the Bride for a perfect 4th, …). Tones are synthesized
   on-device with a Karplus-Strong plucked-string model, so it works fully
-  offline with no bundled samples.
+  offline with no bundled samples. The drill adapts: intervals you miss
+  come up more often, an "Accuracy by interval" chart shows first-try
+  accuracy for each one, and an optional switch shows every answer as a
+  shape on the fretboard so you connect the sound to the neck.
 - **Note Identification**: hear a single plucked note and name it — A through
   G in natural mode, or all 12 pitch classes in chromatic mode. Range is C3
   to C5 (the guitar's middle register). Each correct answer plays the note

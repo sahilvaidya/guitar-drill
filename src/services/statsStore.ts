@@ -4,6 +4,7 @@ import {
   EarDirectionSetting, EarLevel,
   DIRECTION_SETTINGS, EAR_LEVELS,
   DEFAULT_EAR_DIRECTION, DEFAULT_EAR_LEVEL,
+  ALL_INTERVALS, IntervalAccuracy,
 } from '@/domain/earInterval';
 import { EarNoteSet, DEFAULT_EAR_NOTE_SET } from '@/domain/earNote';
 import { FretRange, DEFAULT_FRET_RANGE } from '@/domain/fretRange';
@@ -37,6 +38,7 @@ const KEYS = {
   earChordSettings: 'earChordSettings',
   earMelodyStats: 'earMelodyStats',
   earMelodySettings: 'earMelodySettings',
+  earIntervalAccuracy: 'earIntervalAccuracy',
   fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
@@ -59,6 +61,7 @@ const STAT_KEYS = [
   KEYS.fretIntervalStats,
   KEYS.earChordStats,
   KEYS.earMelodyStats,
+  KEYS.earIntervalAccuracy,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -323,11 +326,14 @@ export const EMPTY_EAR_LIFETIME_STATS: EarLifetimeStats = {
 export interface EarTrainingSettings {
   direction: EarDirectionSetting;
   level: EarLevel;
+  /** After a correct answer, show the interval as a shape on the fretboard. */
+  showOnFretboard: boolean;
 }
 
 export const DEFAULT_EAR_TRAINING_SETTINGS: EarTrainingSettings = {
   direction: DEFAULT_EAR_DIRECTION,
   level: DEFAULT_EAR_LEVEL,
+  showOnFretboard: false,
 };
 
 export async function loadEarLifetimeStats(): Promise<EarLifetimeStats> {
@@ -376,6 +382,7 @@ export async function loadEarTrainingSettings(): Promise<EarTrainingSettings> {
       level: EAR_LEVELS.includes(r.level as EarLevel)
         ? (r.level as EarLevel)
         : DEFAULT_EAR_LEVEL,
+      showOnFretboard: r.showOnFretboard === true,
     };
   } catch {
     return DEFAULT_EAR_TRAINING_SETTINGS;
@@ -687,4 +694,29 @@ export async function loadEarMelodySettings(): Promise<EarMelodySettings> {
 
 export async function saveEarMelodySettings(settings: EarMelodySettings): Promise<void> {
   await AsyncStorage.setItem(KEYS.earMelodySettings, JSON.stringify(settings));
+}
+
+// ── Ear interval accuracy (per interval, first answers) ────────────────────
+
+export async function loadEarIntervalAccuracy(): Promise<IntervalAccuracy> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.earIntervalAccuracy);
+    if (!raw) return {};
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    const out: IntervalAccuracy = {};
+    for (const name of ALL_INTERVALS) {
+      const t = r[name] as Record<string, unknown> | undefined;
+      if (!t || typeof t !== 'object') continue;
+      const prompts = num(t.prompts);
+      const firstTry = Math.min(num(t.firstTry), prompts);
+      if (prompts > 0) out[name] = { prompts, firstTry };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export async function saveEarIntervalAccuracy(accuracy: IntervalAccuracy): Promise<void> {
+  await AsyncStorage.setItem(KEYS.earIntervalAccuracy, JSON.stringify(accuracy));
 }

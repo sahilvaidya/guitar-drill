@@ -90,6 +90,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Melodic Dictation** (`app/(tabs)/ear/melody.tsx`, Ear tab card): hear a 3/4/5-note phrase (persisted setting) in a stated major key, tap it back on a full `FretboardView`. Phrases start on the tonic (C3–B3), move only by scale step, stay within degrees −3…9; no immediate exact repeat. Grading is per note by pitch class (any octave or string); a right note turns green with its number and the progress row shows its spelled name, a wrong tap flashes red and keeps the same note; a finished phrase is spelled out, replayed, and auto-advances after 2.5s. Domain `src/domain/earMelody.ts`; synthesis `renderMelodyTone` (0.5s steps) in `toneSynth.ts`; playback `playMelody` in `earAudio.ts`; store `src/store/useEarMelody.ts`; stats (`earMelodyStats`: taps, phrases, clean phrases, best streak; reset with the others) and settings in `statsStore.ts`
 
+- **Interval Training enhancements**: adaptive weighting — first answers are tallied per interval (`earIntervalAccuracy`, reset with the other stats) and `generateEarIntervalPrompt` takes the tally, weighting each interval `1 + 4 × misses / (prompts + 1)` (`intervalWeight`, `tallyFirstAnswer`, `weakestInterval` in `earInterval.ts`); an "Accuracy by interval" card with a bar per interval in the current level and the weakest one named; and a persisted "Show answers on the fretboard" switch (`showOnFretboard` in `EarTrainingSettings`, old saved settings default to off) that draws the heard pair as a compact two-string shape after a correct answer (`shapeForPitches` in `interval.ts`, tested for every interval from E2 to E4). Goal 4 (ear training expansion) is complete
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -100,12 +102,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 - Unit tests cover domain, prompt, stats, and persistence behavior
 
 ## Near-Term Roadmap
-
-### Goal 4 — Ear training expansion
-
-The Ear tab framework (section home with topic cards, offline tone synthesis in `src/services/toneSynth.ts`, playback in `src/services/earAudio.ts`) is built; these add cards back to the Ear tab as they ship. Each new drill should follow the Interval Training pattern: domain file → zustand store → screen, with stats and settings persisted in `statsStore.ts`.
-
-- **Interval drill enhancements** — adaptive weighting of missed intervals (reuse the `WeightingStrategy` idea from `src/services/adaptiveEngine.ts`), per-interval accuracy breakdown, and an optional "play as fretboard positions" reveal connecting the heard interval to shapes on the neck.
 
 ### Goal 1 — Practice / remember what you know
 
@@ -132,4 +128,4 @@ The Ear tab framework (section home with topic cards, offline tone synthesis in 
 
 ## Next Agent Task
 
-Build the **Interval drill enhancements** in the Ear tab (Goal 4): adaptive weighting of missed intervals, a per-interval accuracy breakdown, and an optional reveal of the heard interval as a fretboard shape. Add tests, then update this file and `README.md`.
+Build the **Triad practice drill** (Goal 1): a Practice segment on the Triads screen that shows a triad quality and root and asks for its notes, with adaptive weighting like the Note Finder. Add tests, then update this file and `README.md`.
