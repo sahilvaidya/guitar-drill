@@ -50,6 +50,13 @@ describe('diagram identity and labels', () => {
     expect(diagramSubtitle(box)).toBe('Position 1 · A minor');
   });
 
+  it('names a triad saved in a key', () => {
+    const g = { ...triad, rootPc: 7, baseFret: 7 } as DiagramSnapshot;
+    expect(diagramTitle(g)).toBe('G minor triad');
+    expect(diagramKey(g)).not.toBe(diagramKey(triad));
+    expect(parseDiagram(JSON.parse(JSON.stringify(g)))).toEqual(g);
+  });
+
   it('files triads with chords and boxes with scales', () => {
     expect(diagramCategory(chord)).toBe('chord');
     expect(diagramCategory(triad)).toBe('chord');

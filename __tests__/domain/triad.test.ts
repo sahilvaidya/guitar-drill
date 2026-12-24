@@ -71,3 +71,15 @@ describe('triadNotes', () => {
     }
   });
 });
+
+describe('spellTriad', () => {
+  const { spellTriad } = require('@/domain/triad') as typeof import('@/domain/triad');
+  it('spells triads with one letter per note', () => {
+    expect(spellTriad('C', 'major')).toEqual(['C', 'E', 'G']);
+    expect(spellTriad('Eb', 'major')).toEqual(['Eb', 'G', 'Bb']);
+    expect(spellTriad('C#', 'major')).toEqual(['C#', 'E#', 'G#']);
+    expect(spellTriad('F#', 'minor')).toEqual(['F#', 'A', 'C#']);
+    expect(spellTriad('B', 'diminished')).toEqual(['B', 'D', 'F']);
+    expect(spellTriad('Ab', 'augmented')).toEqual(['Ab', 'C', 'E']);
+  });
+});
