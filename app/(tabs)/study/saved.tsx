@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useSavedShapes } from '@/store/useSavedShapes';
 import { SavedShape, diagramSubtitle, diagramTitle } from '@/domain/savedDiagram';
 import DiagramSnapshotView from '@/components/DiagramSnapshotView';
@@ -12,6 +13,7 @@ const GROUPS: { kind: SavedShape['diagram']['kind']; title: string }[] = [
 ];
 
 function SavedShapeCard({ item }: { item: SavedShape }) {
+  const router = useRouter();
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
@@ -24,6 +26,12 @@ function SavedShapeCard({ item }: { item: SavedShape }) {
       <View style={styles.diagram}>
         <DiagramSnapshotView diagram={item.diagram} />
       </View>
+      <Pressable
+        onPress={() => router.push({ pathname: '/study/library-edit', params: { diagramKey: item.key } })}
+        hitSlop={8}
+      >
+        <Text style={styles.addLink}>Save to My Library with notes</Text>
+      </Pressable>
     </View>
   );
 }
@@ -77,4 +85,5 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 16, fontWeight: '600', color: '#1C1C1E' },
   cardSubtitle: { fontSize: 13, color: '#8E8E93', marginTop: 2 },
   diagram: { alignItems: 'center' },
+  addLink: { fontSize: 14, color: '#007AFF', fontWeight: '600' },
 });

@@ -76,6 +76,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Saved Shapes (favorites)**: a ☆ button on every Chord Shapes chart, Triad shape, and CAGED pentatonic/scale box saves a self-contained snapshot of that diagram (`src/domain/savedDiagram.ts`: `DiagramSnapshot` union for chord / triad / scaleBox, stable `diagramKey`, titles, defensive `parseDiagram`). Persisted under `savedShapes` in AsyncStorage (`src/services/libraryStore.ts`), state in `src/store/useSavedShapes.ts` (single shared load so a toggle never overwrites unloaded saves), star in `src/components/SaveShapeButton.tsx`, any snapshot redrawn by `src/components/DiagramSnapshotView.tsx`. Study tab gained a "My Library" section with the Saved Shapes screen (`app/(tabs)/study/saved.tsx`), grouped Chords / Triads / Scale boxes
 
+- **My Library** (`app/(tabs)/study/library.tsx`, `app/(tabs)/study/library-edit.tsx`): user-written entries with a type (chord / scale / note), label, free-text notes, and an optional diagram copied from Saved Shapes (picked in the editor, or via "Save to My Library with notes" on a Saved Shapes card, which pre-fills type and label). List has search (every word must match label, notes or diagram name) and type filter chips with counts; newest edit first. Domain `src/domain/libraryEntry.ts` (clean/validate, `entryInputForDiagram`, `filterLibrary`, defensive parse), persistence under `libraryEntries` in `src/services/libraryStore.ts`, store `src/store/useLibrary.ts`. Study's "My Library" section now holds both My Library and Saved Shapes. Goal 3 (add new info in one place) is complete
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -86,10 +88,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 - Unit tests cover domain, prompt, stats, and persistence behavior
 
 ## Near-Term Roadmap
-
-### Goal 3 — Add new info in one place
-
-- **Personal Library ("My Library")** — a section where the user can save chord shapes, scale patterns, fingering notes, and free-text observations. Each entry has a type (chord / scale / note), a label the user sets, and an optional diagram snapshot. "Save to My Library" button appears on any generated diagram. Persisted in AsyncStorage. Acts as the single place to capture things learned outside the app (from lessons, YouTube, etc.).
 
 ### Goal 2 — Learn fretboard and chords better
 
