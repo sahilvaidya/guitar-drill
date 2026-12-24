@@ -36,6 +36,54 @@ export function pitchClassAt(stringIndex: number, fret: number): number {
   return (GUITAR_STRINGS[stringIndex].openPitchClass + fret) % 12;
 }
 
+// ─── Chord-tone overlays ──────────────────────────────────────────────────────
+
+export type ChordToneRole = 'root' | 'third' | 'fifth';
+
+const CHORD_TONE_ROLE: Record<KeyMode, Record<string, ChordToneRole>> = {
+  major: { R: 'root', '3': 'third', '5': 'fifth' },
+  minor: { R: 'root', '♭3': 'third', '5': 'fifth' },
+};
+
+/**
+ * Role of a pitch class in the tonic chord of the canonical key (C major
+ * triad C·E·G, or A minor triad A·C·E). Null for other scale tones and
+ * chromatic notes.
+ */
+export function chordToneRole(pitchClass: number, mode: KeyMode): ChordToneRole | null {
+  const label = degreeLabel(pitchClass, mode);
+  return (label && CHORD_TONE_ROLE[mode][label]) || null;
+}
+
+export interface NeckTone {
+  stringIndex: number;
+  fret: number;
+  /** Degree label in the canonical key, e.g. 'R', '♭3'. */
+  label: string;
+  chordTone: ChordToneRole | null;
+}
+
+/**
+ * Every note of the canonical key's scale from the nut to `maxFret`, tagged
+ * with its chord-tone role, so the five CAGED chord shapes read as one map
+ * of the neck. `pentatonicOnly` keeps just the pentatonic notes.
+ */
+export function neckChordToneMap(mode: KeyMode, pentatonicOnly = false, maxFret = 12): NeckTone[] {
+  const pentatonic = mode === 'major'
+    ? ['R', '2', '3', '5', '6']
+    : ['R', '♭3', '4', '5', '♭7'];
+  const tones: NeckTone[] = [];
+  for (const s of GUITAR_STRINGS) {
+    for (let fret = 0; fret <= maxFret; fret++) {
+      const pc = pitchClassAt(s.index, fret);
+      const label = degreeLabel(pc, mode);
+      if (!label || (pentatonicOnly && !pentatonic.includes(label))) continue;
+      tones.push({ stringIndex: s.index, fret, label, chordTone: chordToneRole(pc, mode) });
+    }
+  }
+  return tones;
+}
+
 // ─── Position boxes (pentatonic + full scale) ───────────────────────────────
 
 /**
