@@ -25,6 +25,10 @@ export default function EarLayout() {
         name="chords"
         options={{ title: 'Chord ID' }}
       />
+      <Stack.Screen
+        name="melody"
+        options={{ title: 'Melodic Dictation' }}
+      />
     </Stack>
   );
 }

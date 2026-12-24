@@ -73,6 +73,12 @@ export default function EarHomeScreen() {
         icon="layers"
         onPress={() => router.push('/ear/chords')}
       />
+      <EarTopicCard
+        title="Melodic Dictation"
+        description="Hear a short phrase in a key and tap it back on the fretboard, note by note."
+        icon="pulse"
+        onPress={() => router.push('/ear/melody')}
+      />
     </ScrollView>
   );
 }

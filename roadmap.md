@@ -12,7 +12,7 @@ Future work should build on that working loop instead of treating the app like a
 - Standard-tuned six-string fretboard, frets 0–12
 - Natural-note practice by default; optional chromatic mode with combined accidentals (C#/Db)
 - Practice tab: Note Identification (Training drill + Speed Game), Inverse Note Finder, and the Chord Detector tool, plus a Songs section (saved tab links + random song pick)
-- Ear tab: Interval Training, Note Identification and Chord Identification drills with on-device tone synthesis (Melodic Dictation planned; its card stays hidden until built so the release has no placeholders)
+- Ear tab: Interval Training, Note Identification, Chord Identification and Melodic Dictation drills with on-device tone synthesis
 - Study tab: Chord Shapes library, Triads reference, and CAGED system (pentatonics, scale positions, thirds/sixths)
 - Note Finder drill screen with fretboard visualization, answer grid, and auto-advance
 - Settings screen: mode toggle, fret range steppers, string selection, recent misses list
@@ -88,6 +88,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Chord Identification** (`app/(tabs)/ear/chords.tsx`, Ear tab card): hear a chord, name its quality. Levels: major/minor → + dim, aug, sus2, sus4 → + dom7, maj7, min7. Voicing: close position from a root in A2–A3, triads with the root doubled an octave up; playback strummed (35ms low-to-high stagger) or arpeggiated (320ms steps, notes ring together), both persisted with the level. Wrong answers retry with Replay; correct answers show a "what to listen for" hint and auto-advance after 1.5s; no immediate quality repeats. Domain `src/domain/earChord.ts`; synthesis `mixPlucks` / `renderChordTone` / `renderChordWav` in `toneSynth.ts`; playback `playChordPrompt` in `earAudio.ts` (cached WAV per root/quality/style); store `src/store/useEarChordId.ts`; stats (`earChordStats`, reset with the others) and settings in `statsStore.ts`. Uses only existing native modules, so it ships over the air
 
+- **Melodic Dictation** (`app/(tabs)/ear/melody.tsx`, Ear tab card): hear a 3/4/5-note phrase (persisted setting) in a stated major key, tap it back on a full `FretboardView`. Phrases start on the tonic (C3–B3), move only by scale step, stay within degrees −3…9; no immediate exact repeat. Grading is per note by pitch class (any octave or string); a right note turns green with its number and the progress row shows its spelled name, a wrong tap flashes red and keeps the same note; a finished phrase is spelled out, replayed, and auto-advances after 2.5s. Domain `src/domain/earMelody.ts`; synthesis `renderMelodyTone` (0.5s steps) in `toneSynth.ts`; playback `playMelody` in `earAudio.ts`; store `src/store/useEarMelody.ts`; stats (`earMelodyStats`: taps, phrases, clean phrases, best streak; reset with the others) and settings in `statsStore.ts`
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -102,8 +104,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 ### Goal 4 — Ear training expansion
 
 The Ear tab framework (section home with topic cards, offline tone synthesis in `src/services/toneSynth.ts`, playback in `src/services/earAudio.ts`) is built; these add cards back to the Ear tab as they ship. Each new drill should follow the Interval Training pattern: domain file → zustand store → screen, with stats and settings persisted in `statsStore.ts`.
-
-- **Melodic dictation** — hear a short 3–5 note phrase in a stated key, play it back by tapping fret positions (reuses `FretboardView` tap support from the Inverse Note Finder). Start with stepwise diatonic phrases; grade per-note with retry.
 
 - **Interval drill enhancements** — adaptive weighting of missed intervals (reuse the `WeightingStrategy` idea from `src/services/adaptiveEngine.ts`), per-interval accuracy breakdown, and an optional "play as fretboard positions" reveal connecting the heard interval to shapes on the neck.
 
@@ -132,4 +132,4 @@ The Ear tab framework (section home with topic cards, offline tone synthesis in 
 
 ## Next Agent Task
 
-Build **Melodic dictation** in the Ear tab (Goal 4): hear a short stepwise phrase in a stated key and tap it back on the fretboard (`FretboardView` tap support), graded note by note with retry. Follow the Interval Training pattern (domain → store → screen, stats/settings in `statsStore.ts`), add tests, then update this file and `README.md`.
+Build the **Interval drill enhancements** in the Ear tab (Goal 4): adaptive weighting of missed intervals, a per-interval accuracy breakdown, and an optional reveal of the heard interval as a fretboard shape. Add tests, then update this file and `README.md`.

@@ -266,3 +266,17 @@ describe('chord synthesis', () => {
     expect(ascii(wav, 8, 4)).toBe('WAVE');
   });
 });
+
+describe('melody synthesis', () => {
+  const { renderMelodyTone, MELODY_STEP_SECONDS, MELODY_RING_SECONDS } =
+    require('@/services/toneSynth') as typeof import('@/services/toneSynth');
+  it('plays the notes one after another', () => {
+    const out = renderMelodyTone([55, 57, 59]);
+    const leadIn = Math.round(LEAD_IN_SECONDS * SAMPLE_RATE);
+    expect(out.length).toBe(
+      leadIn + Math.round(2 * MELODY_STEP_SECONDS * SAMPLE_RATE) + Math.round(MELODY_RING_SECONDS * SAMPLE_RATE),
+    );
+    const third = leadIn + Math.round(2 * MELODY_STEP_SECONDS * SAMPLE_RATE);
+    expect(rms(out, third, third + 400)).toBeGreaterThan(0.01);
+  });
+});

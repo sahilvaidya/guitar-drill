@@ -8,7 +8,7 @@ import { File, Paths } from 'expo-file-system';
 import { EarIntervalPrompt } from '@/domain/earInterval';
 import { EarChordPrompt } from '@/domain/earChord';
 import {
-  encodeWavPcm16, keepAliveTone, renderChordWav, renderIntervalWav, renderNoteWav,
+  encodeWavPcm16, keepAliveTone, renderChordWav, renderIntervalWav, renderMelodyWav, renderNoteWav,
 } from './toneSynth';
 
 let player: AudioPlayer | null = null;
@@ -92,6 +92,16 @@ export async function playChordPrompt(prompt: EarChordPrompt): Promise<void> {
     `ear-chord-v${SYNTH_VERSION}-${prompt.rootMidi}-${prompt.quality}-${prompt.style}.wav`,
     () => renderChordWav(prompt),
   );
+
+  player?.pause();
+  player?.remove();
+  player = createAudioPlayer({ uri: file.uri });
+  player.play();
+}
+
+export async function playMelody(midis: number[]): Promise<void> {
+  await ensureAudioMode();
+  const file = ensureWavFile(`ear-melody-v${SYNTH_VERSION}-${midis.join('_')}.wav`, () => renderMelodyWav(midis));
 
   player?.pause();
   player?.remove();
