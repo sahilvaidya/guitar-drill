@@ -8,6 +8,7 @@ import {
 } from '@/domain/practiceLog';
 import { localDay } from '@/domain/spacedRepetition';
 import PracticeSummary from '@/components/PracticeSummary';
+import PracticeSuggestions from '@/components/PracticeSuggestions';
 
 export default function PracticeLogScreen() {
   const router = useRouter();
@@ -20,7 +21,9 @@ export default function PracticeLogScreen() {
 
   useEffect(() => { ensureLoaded(); loadSongs(); }, [ensureLoaded, loadSongs]);
 
-  const today = localDay(now());
+  // One timestamp per mount so suggestions don't reload on every render
+  const [nowTs] = React.useState(() => now());
+  const today = localDay(nowTs);
   const songTitle = (id: string | null) => (id ? songs.find(s => s.id === id)?.title : undefined);
 
   return (
@@ -42,6 +45,7 @@ export default function PracticeLogScreen() {
         </Text>
       )}
 
+      {loaded && <PracticeSuggestions entries={entries} songs={songs} today={today} now={nowTs} />}
       {entries.length > 0 && <PracticeSummary entries={entries} today={today} songs={songs} />}
 
       {groupByDay(entries).map(group => (

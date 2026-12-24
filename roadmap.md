@@ -100,6 +100,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Practice log aggregations** (`src/domain/practiceStats.ts`, shown by `src/components/PracticeSummary.tsx` above the log): current streak of practice days (still alive until a day is missed, so it isn't shown broken before today's session), longest streak, this week's total (weeks start Monday), This week / This month minutes by category with bars, the last 8 weeks as a mini bar chart, and time per song (minutes and sessions, top 5). All pure functions with unit tests
 
+- **Practice recommendations** ("Worth your time" card on the Practice Log, `src/components/PracticeSuggestions.tsx`): rule-based, no network or ML (`src/domain/practiceRecommendations.ts`). In order, up to 4: review items due today; Note Finder accuracy under 80% (after 20+ answers); the weakest ear interval under 60% first-try (after 5+ prompts); the stalest Learning / Working-on-it song not played (random pick or logged session) in 7+ days, or never; categories with logged history but nothing in the last 14 days, stalest first. Each links to the screen that helps. Goal 5 (practice log and recommendations) is complete
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -111,9 +113,7 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ## Near-Term Roadmap
 
-### Goal 5 — Practice log and recommendations
-
-- **Recommendations** — surface what deserves more time based on the log and existing data: categories with little recent time, songs at low mastery that haven't been practiced lately, and drill areas with weak accuracy. Rule-based first (simple thresholds over the aggregations); no network or ML.
+All near-term goals are complete; see the Later Roadmap.
 
 ## Later Roadmap
 
@@ -128,4 +128,4 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ## Next Agent Task
 
-Add rule-based **Recommendations** to the Practice Log (Goal 5): categories with little recent time, low-mastery songs not practiced lately, and drill areas with weak accuracy. Pure functions with tests, then update this file and `README.md`.
+Build the **Scale degree drill** from the Later Roadmap: given a highlighted scale pattern on the fretboard, name the degree of a highlighted note. Add tests, then update this file and `README.md`.
