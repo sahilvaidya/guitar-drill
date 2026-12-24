@@ -36,16 +36,16 @@ describe('useEarTraining', () => {
     await state().initialize();
     const s = state();
     expect(s.prompt).not.toBeNull();
-    expect(s.settings).toEqual({ direction: 'ascending', level: 'beginner' });
+    expect(s.settings).toEqual({ direction: 'ascending', level: 'beginner', showOnFretboard: false });
     expect(LEVEL_INTERVALS.beginner).toContain(s.prompt!.interval);
     expect(s.prompt!.direction).toBe('ascending');
   });
 
   it('initialize() restores persisted settings', async () => {
-    await saveEarTrainingSettings({ direction: 'harmonic', level: 'advanced' });
+    await saveEarTrainingSettings({ direction: 'harmonic', level: 'advanced', showOnFretboard: true });
     await state().initialize();
     const s = state();
-    expect(s.settings).toEqual({ direction: 'harmonic', level: 'advanced' });
+    expect(s.settings).toEqual({ direction: 'harmonic', level: 'advanced', showOnFretboard: true });
     expect(s.prompt!.direction).toBe('harmonic');
   });
 
@@ -114,14 +114,14 @@ describe('useEarTraining', () => {
     await state().initialize();
     await state().setDirection('descending');
     expect(state().prompt!.direction).toBe('descending');
-    expect(await loadEarTrainingSettings()).toEqual({ direction: 'descending', level: 'beginner' });
+    expect(await loadEarTrainingSettings()).toEqual({ direction: 'descending', level: 'beginner', showOnFretboard: false });
   });
 
   it('setLevel() persists and draws from the wider pool', async () => {
     await state().initialize();
     await state().setLevel('advanced');
     expect(state().settings.level).toBe('advanced');
-    expect(await loadEarTrainingSettings()).toEqual({ direction: 'ascending', level: 'advanced' });
+    expect(await loadEarTrainingSettings()).toEqual({ direction: 'ascending', level: 'advanced', showOnFretboard: false });
   });
 
   it('best streak survives across sessions', async () => {
@@ -136,5 +136,26 @@ describe('useEarTraining', () => {
     await state().initialize();
     expect(state().lifetimeStats.bestStreak).toBe(3);
     expect(state().sessionStats.streak).toBe(0);
+  });
+});
+
+describe('interval accuracy and fretboard option', () => {
+  const { loadEarIntervalAccuracy } = require('@/services/statsStore') as typeof import('@/services/statsStore');
+
+  it('counts only the first answer to each prompt and persists it', async () => {
+    await state().initialize();
+    const interval = state().prompt!.interval;
+    await state().submit(wrongAnswer());
+    await state().submit(interval);
+    expect(state().accuracy[interval]).toEqual({ prompts: 1, firstTry: 0 });
+    expect(await loadEarIntervalAccuracy()).toEqual({ [interval]: { prompts: 1, firstTry: 0 } });
+  });
+
+  it('restores accuracy on start and saves the fretboard option', async () => {
+    storage.earIntervalAccuracy = JSON.stringify({ P5: { prompts: 4, firstTry: 3 }, bogus: { prompts: 9 } });
+    await state().initialize();
+    expect(state().accuracy).toEqual({ P5: { prompts: 4, firstTry: 3 } });
+    await state().setShowOnFretboard(true);
+    expect((await loadEarTrainingSettings()).showOnFretboard).toBe(true);
   });
 });

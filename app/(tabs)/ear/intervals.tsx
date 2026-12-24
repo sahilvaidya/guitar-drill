@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, Pressable, SafeAreaView, Platform,
+  View, Text, ScrollView, StyleSheet, Pressable, SafeAreaView, Platform, Switch, useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useEarTraining, EarFeedback } from '@/store/useEarTraining';
@@ -8,7 +8,10 @@ import {
   IntervalName, EarDirectionSetting, EarLevel,
   DIRECTION_SETTINGS, EAR_LEVELS, LEVEL_INTERVALS,
   INTERVAL_FULL_NAMES, INTERVAL_SONG_HINTS,
+  IntervalAccuracy, intervalAccuracyRate, secondMidi, weakestInterval,
 } from '@/domain/earInterval';
+import { shapeForPitches } from '@/domain/interval';
+import FretboardView from '@/components/FretboardView';
 import { playIntervalPrompt, startAudioKeepAlive, stopIntervalAudio } from '@/services/earAudio';
 import { StatChip, ChipRow } from '@/components/StatsChips';
 
@@ -124,10 +127,47 @@ function SegmentedRow<T extends string>({
   );
 }
 
+function AccuracyBreakdown({ accuracy, intervals }: { accuracy: IntervalAccuracy; intervals: IntervalName[] }) {
+  const weakest = weakestInterval(accuracy, intervals);
+  return (
+    <View style={styles.card}>
+      <Text style={styles.segmentLabel}>Accuracy by interval (first try)</Text>
+      {intervals.map(i => {
+        const rate = intervalAccuracyRate(accuracy[i]);
+        const pct = rate === null ? null : Math.round(rate * 100);
+        return (
+          <View key={i} style={styles.breakdownRow}>
+            <Text style={styles.breakdownName}>{i}</Text>
+            <View style={styles.breakdownTrack}>
+              {pct !== null && (
+                <View
+                  style={[
+                    styles.breakdownBar,
+                    { width: `${Math.max(pct, 2)}%`, backgroundColor: pct >= 80 ? '#28A745' : pct >= 50 ? '#FF9500' : '#DC3545' },
+                  ]}
+                />
+              )}
+            </View>
+            <Text style={styles.breakdownValue}>
+              {pct === null ? '–' : `${pct}% · ${accuracy[i]!.prompts}`}
+            </Text>
+          </View>
+        );
+      })}
+      <Text style={styles.breakdownNote}>
+        {weakest
+          ? `${INTERVAL_FULL_NAMES[weakest]} needs the most work, so it comes up more often.`
+          : 'Intervals you miss come up more often as you practice.'}
+      </Text>
+    </View>
+  );
+}
+
 export default function IntervalTrainingScreen() {
+  const { width } = useWindowDimensions();
   const {
-    prompt, feedback, sessionStats, lifetimeStats, settings,
-    initialize, submit, nextPrompt, setDirection, setLevel,
+    prompt, feedback, sessionStats, lifetimeStats, settings, accuracy,
+    initialize, submit, nextPrompt, setDirection, setLevel, setShowOnFretboard,
   } = useEarTraining();
 
   const autoAdvanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -212,6 +252,22 @@ export default function IntervalTrainingScreen() {
           </View>
         )}
 
+        {/* the heard interval as a shape on the neck */}
+        {feedback?.isCorrect && settings.showOnFretboard && (() => {
+          const shape = shapeForPitches(prompt.rootMidi, secondMidi(prompt));
+          if (!shape) return null;
+          return (
+            <FretboardView
+              width={width - 32}
+              height={180}
+              highlightedPositions={[
+                { pos: shape[0], color: '#FF9500', label: '1' },
+                { pos: shape[1], color: '#007AFF', label: '2' },
+              ]}
+            />
+          );
+        })()}
+
         {/* answer grid */}
         <IntervalAnswerGrid choices={choices} feedback={feedback} onSelect={submit} />
 
@@ -231,7 +287,13 @@ export default function IntervalTrainingScreen() {
             selected={settings.level}
             onSelect={setLevel}
           />
+          <View style={styles.switchRow}>
+            <Text style={styles.switchLabel}>Show answers on the fretboard</Text>
+            <Switch value={settings.showOnFretboard} onValueChange={setShowOnFretboard} />
+          </View>
         </View>
+
+        <AccuracyBreakdown accuracy={accuracy} intervals={choices} />
 
         {/* lifetime stats */}
         <ChipRow>
@@ -330,5 +392,13 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   segmentText: { fontSize: 13, color: '#8E8E93', fontWeight: '500' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  switchLabel: { fontSize: 14, color: '#1C1C1E', fontWeight: '500', flex: 1 },
+  breakdownRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  breakdownName: { width: 30, fontSize: 13, fontWeight: '700', color: '#1C1C1E' },
+  breakdownTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: '#F2F2F7', overflow: 'hidden' },
+  breakdownBar: { height: 8, borderRadius: 4 },
+  breakdownValue: { width: 68, fontSize: 12, color: '#8E8E93', textAlign: 'right' },
+  breakdownNote: { fontSize: 12, color: '#8E8E93', marginTop: 10, lineHeight: 17 },
   segmentTextActive: { color: '#1C1C1E', fontWeight: '600' },
 });

@@ -205,17 +205,22 @@ describe('earIntervalStats', () => {
 
 describe('earTrainingSettings', () => {
   test('defaults to ascending / beginner', async () => {
-    expect(await loadEarTrainingSettings()).toEqual({ direction: 'ascending', level: 'beginner' });
+    expect(await loadEarTrainingSettings()).toEqual({ direction: 'ascending', level: 'beginner', showOnFretboard: false });
   });
 
   test('persists custom settings', async () => {
-    await saveEarTrainingSettings({ direction: 'mixed', level: 'intermediate' });
-    expect(await loadEarTrainingSettings()).toEqual({ direction: 'mixed', level: 'intermediate' });
+    await saveEarTrainingSettings({ direction: 'mixed', level: 'intermediate', showOnFretboard: true });
+    expect(await loadEarTrainingSettings()).toEqual({ direction: 'mixed', level: 'intermediate', showOnFretboard: true });
+  });
+
+  test('reads settings saved before the fretboard option existed', async () => {
+    store['earTrainingSettings'] = JSON.stringify({ direction: 'descending', level: 'advanced' });
+    expect(await loadEarTrainingSettings()).toEqual({ direction: 'descending', level: 'advanced', showOnFretboard: false });
   });
 
   test('falls back to defaults for unrecognized stored values', async () => {
     store['earTrainingSettings'] = JSON.stringify({ direction: 'sideways', level: 'expert' });
-    expect(await loadEarTrainingSettings()).toEqual({ direction: 'ascending', level: 'beginner' });
+    expect(await loadEarTrainingSettings()).toEqual({ direction: 'ascending', level: 'beginner', showOnFretboard: false });
   });
 });
 

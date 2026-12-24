@@ -1,13 +1,14 @@
 import { create } from 'zustand';
 import {
-  EarIntervalPrompt, EarDirectionSetting, EarLevel, IntervalName,
-  generateEarIntervalPrompt,
+  EarIntervalPrompt, EarDirectionSetting, EarLevel, IntervalAccuracy, IntervalName,
+  generateEarIntervalPrompt, tallyFirstAnswer,
 } from '@/domain/earInterval';
 import {
   EarLifetimeStats, EMPTY_EAR_LIFETIME_STATS,
   EarTrainingSettings, DEFAULT_EAR_TRAINING_SETTINGS,
   loadEarLifetimeStats, loadEarTrainingSettings,
   recordEarIntervalAttempt, saveEarTrainingSettings,
+  loadEarIntervalAccuracy, saveEarIntervalAccuracy,
 } from '@/services/statsStore';
 
 export type EarFeedback = { answer: IntervalName; isCorrect: boolean };
@@ -25,6 +26,8 @@ interface EarTrainingState {
   sessionStats: EarSessionStats;
   lifetimeStats: EarLifetimeStats;
   settings: EarTrainingSettings;
+  /** First-answer accuracy per interval; drives adaptive weighting and the breakdown. */
+  accuracy: IntervalAccuracy;
   // injectable for tests
   rng: () => number;
 }
@@ -35,6 +38,7 @@ interface EarTrainingActions {
   nextPrompt: () => void;
   setDirection: (direction: EarDirectionSetting) => Promise<void>;
   setLevel: (level: EarLevel) => Promise<void>;
+  setShowOnFretboard: (on: boolean) => Promise<void>;
 }
 
 const initialSessionStats: EarSessionStats = {
@@ -51,17 +55,20 @@ export const useEarTraining = create<EarTrainingState & EarTrainingActions>(
     sessionStats: initialSessionStats,
     lifetimeStats: EMPTY_EAR_LIFETIME_STATS,
     settings: DEFAULT_EAR_TRAINING_SETTINGS,
+    accuracy: {},
     rng: Math.random,
 
     initialize: async () => {
-      const [lifetimeStats, settings] = await Promise.all([
+      const [lifetimeStats, settings, accuracy] = await Promise.all([
         loadEarLifetimeStats(),
         loadEarTrainingSettings(),
+        loadEarIntervalAccuracy(),
       ]);
-      const prompt = generateEarIntervalPrompt(settings, get().rng);
+      const prompt = generateEarIntervalPrompt(settings, get().rng, undefined, accuracy);
       set({
         lifetimeStats,
         settings,
+        accuracy,
         prompt,
         feedback: null,
         sessionStats: initialSessionStats,
@@ -88,6 +95,12 @@ export const useEarTraining = create<EarTrainingState & EarTrainingActions>(
         },
       }));
 
+      if (isFirstTry) {
+        const accuracy = tallyFirstAnswer(get().accuracy, state.prompt.interval, correct);
+        set({ accuracy });
+        await saveEarIntervalAccuracy(accuracy);
+      }
+
       await recordEarIntervalAttempt({
         correct,
         currentStreak: newStreak,
@@ -101,7 +114,7 @@ export const useEarTraining = create<EarTrainingState & EarTrainingActions>(
     nextPrompt: () => {
       const state = get();
       const next = generateEarIntervalPrompt(
-        state.settings, state.rng, state.prompt ?? undefined,
+        state.settings, state.rng, state.prompt ?? undefined, state.accuracy,
       );
       set(s => ({
         prompt: next,
@@ -119,7 +132,7 @@ export const useEarTraining = create<EarTrainingState & EarTrainingActions>(
     setDirection: async (direction: EarDirectionSetting) => {
       const settings: EarTrainingSettings = { ...get().settings, direction };
       await saveEarTrainingSettings(settings);
-      const prompt = generateEarIntervalPrompt(settings, get().rng);
+      const prompt = generateEarIntervalPrompt(settings, get().rng, undefined, get().accuracy);
       set(s => ({
         settings,
         prompt,
@@ -131,13 +144,19 @@ export const useEarTraining = create<EarTrainingState & EarTrainingActions>(
     setLevel: async (level: EarLevel) => {
       const settings: EarTrainingSettings = { ...get().settings, level };
       await saveEarTrainingSettings(settings);
-      const prompt = generateEarIntervalPrompt(settings, get().rng);
+      const prompt = generateEarIntervalPrompt(settings, get().rng, undefined, get().accuracy);
       set(s => ({
         settings,
         prompt,
         feedback: null,
         sessionStats: { ...s.sessionStats, incorrectThisPrompt: 0 },
       }));
+    },
+
+    setShowOnFretboard: async (on: boolean) => {
+      const settings: EarTrainingSettings = { ...get().settings, showOnFretboard: on };
+      set({ settings });
+      await saveEarTrainingSettings(settings);
     },
   })
 );
