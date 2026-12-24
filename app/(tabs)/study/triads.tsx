@@ -21,6 +21,7 @@ import {
 import { pitchDisplayName } from '@/domain/chordDetect';
 import TriadDiagramView from '@/components/TriadDiagramView';
 import SaveShapeButton from '@/components/SaveShapeButton';
+import TriadPracticeView from '@/components/TriadPracticeView';
 
 const ALL_ROOTS = Array.from({ length: 12 }, (_, pc) => pc);
 const DEFAULT_ROOT = 0; // C
@@ -98,9 +99,40 @@ function TriadCard({
 export default function TriadsScreen() {
   const [stringSetId, setStringSetId] = useState<TriadStringSetId>('strings123');
   const [rootPc, setRootPc] = useState(DEFAULT_ROOT);
+  const [section, setSection] = useState<'reference' | 'practice'>('reference');
+
+  const sectionPicker = (
+    <View style={styles.sectionWrapper}>
+      <View style={styles.sectionSegmented}>
+        {(['reference', 'practice'] as const).map(sct => (
+          <Pressable
+            key={sct}
+            style={[styles.sectionSegment, section === sct && styles.sectionSegmentActive]}
+            onPress={() => setSection(sct)}
+          >
+            <Text style={[styles.sectionSegmentText, section === sct && styles.sectionSegmentTextActive]}>
+              {sct === 'reference' ? 'Reference' : 'Practice'}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+
+  if (section === 'practice') {
+    return (
+      <View style={styles.container}>
+        {sectionPicker}
+        <ScrollView contentContainerStyle={[styles.scrollContent, styles.practiceContent]}>
+          <TriadPracticeView />
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
+      {sectionPicker}
       {/* Root-note picker */}
       <ScrollView
         horizontal
@@ -158,6 +190,14 @@ export default function TriadsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7' },
 
+  // Reference / Practice
+  sectionWrapper: { paddingHorizontal: 16, paddingTop: 12 },
+  sectionSegmented: { flexDirection: 'row', backgroundColor: '#E5E5EA', borderRadius: 10, padding: 3, gap: 3 },
+  sectionSegment: { flex: 1, paddingVertical: 7, borderRadius: 8, alignItems: 'center' },
+  sectionSegmentActive: { backgroundColor: '#fff' },
+  sectionSegmentText: { fontSize: 13, fontWeight: '600', color: '#8E8E93' },
+  sectionSegmentTextActive: { color: '#1C1C1E' },
+
   // Root picker
   rootRow: { paddingHorizontal: 16, paddingTop: 12, gap: 6 },
   rootChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#fff' },
@@ -178,6 +218,7 @@ const styles = StyleSheet.create({
 
   // Triad cards
   scrollContent: { padding: 16, paddingTop: 0, gap: 14, paddingBottom: 40 },
+  practiceContent: { paddingTop: 12 },
   triadCard: {
     backgroundColor: '#fff',
     borderRadius: 14,

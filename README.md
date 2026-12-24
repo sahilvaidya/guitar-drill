@@ -98,6 +98,9 @@ as roadmap items are completed.
   browsable across all four adjacent 3-string sets (e·B·G, B·G·D, A·D·G,
   E·A·D). Pick any root note and every shape moves to its real place on
   the neck, with the starting fret shown and the notes spelled for the key.
+  The Practice tab quizzes you: it names a triad (say, D minor) and you
+  tap its three notes in any order. Choose major and minor only or all four
+  qualities; triads you miss come back more often.
 - **CAGED System**: the five pentatonic boxes and five full scale positions
   up the neck, with a Major/Minor toggle that relabels every scale degree
   for the relative key — plus harmonized two-string thirds and sixths runs.
