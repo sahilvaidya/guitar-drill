@@ -63,8 +63,12 @@ as roadmap items are completed.
   G in natural mode, or all 12 pitch classes in chromatic mode. Range is C3
   to C5 (the guitar's middle register). Each correct answer plays the note
   again for confirmation before auto-advancing. Replay anytime before
-  answering. Chord Identification and Melodic Dictation are next up on the
-  roadmap.
+  answering.
+- **Chord Identification**: hear a chord and name its quality. Start with
+  major vs minor, add diminished, augmented, sus2 and sus4, then dominant 7,
+  major 7 and minor 7. Play it strummed (low string first, like a guitar)
+  or arpeggiated, replay anytime, and get a one-line "what to listen for"
+  hint after each correct answer.
 
 ### Study
 

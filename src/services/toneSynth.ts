@@ -2,6 +2,7 @@
 // Pure TS so the audio pipeline is unit-testable; playback lives in earAudio.ts.
 
 import { EarIntervalPrompt, secondMidi } from '@/domain/earInterval';
+import { EarChordPrompt, chordMidis } from '@/domain/earChord';
 
 export const SAMPLE_RATE = 22050;
 export const TONE_SECONDS = 1.1;
@@ -89,6 +90,46 @@ export function renderIntervalTone(prompt: EarIntervalPrompt): Float32Array {
   out.set(first, leadIn);
   out.set(second, leadIn + first.length + gap);
   return out;
+}
+
+/** Gap between string onsets in a strum (low string first). */
+export const STRUM_STAGGER_SECONDS = 0.035;
+/** Gap between notes of an arpeggio before they ring together. */
+export const ARPEGGIO_STEP_SECONDS = 0.32;
+export const CHORD_RING_SECONDS = 1.8;
+
+/**
+ * Mixes plucks that start at the given offsets (seconds after the lead-in)
+ * into one buffer, normalised to the same peak as a single pluck.
+ */
+export function mixPlucks(midis: number[], onsets: number[], ringSeconds: number): Float32Array {
+  const leadIn = Math.round(LEAD_IN_SECONDS * SAMPLE_RATE);
+  const ring = Math.round(ringSeconds * SAMPLE_RATE);
+  const lastOnset = Math.round(Math.max(...onsets) * SAMPLE_RATE);
+  const out = new Float32Array(leadIn + lastOnset + ring);
+  midis.forEach((midi, i) => {
+    const tone = pluck(midiToFrequency(midi), ringSeconds);
+    const start = leadIn + Math.round(onsets[i] * SAMPLE_RATE);
+    for (let j = 0; j < tone.length && start + j < out.length; j++) out[start + j] += tone[j];
+  });
+  let peak = 0;
+  for (let i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
+  if (peak > 0) {
+    const gain = 0.8 / peak;
+    for (let i = 0; i < out.length; i++) out[i] *= gain;
+  }
+  return out;
+}
+
+/** A strummed chord, or an arpeggio that lets every note ring. */
+export function renderChordTone(prompt: EarChordPrompt): Float32Array {
+  const midis = chordMidis(prompt);
+  const step = prompt.style === 'strum' ? STRUM_STAGGER_SECONDS : ARPEGGIO_STEP_SECONDS;
+  return mixPlucks(midis, midis.map((_, i) => i * step), CHORD_RING_SECONDS);
+}
+
+export function renderChordWav(prompt: EarChordPrompt): Uint8Array {
+  return encodeWavPcm16(renderChordTone(prompt));
 }
 
 /** Encodes mono float samples as a 16-bit PCM WAV byte buffer. */

@@ -21,6 +21,10 @@ export default function EarLayout() {
         name="notes"
         options={{ title: 'Note ID' }}
       />
+      <Stack.Screen
+        name="chords"
+        options={{ title: 'Chord ID' }}
+      />
     </Stack>
   );
 }
