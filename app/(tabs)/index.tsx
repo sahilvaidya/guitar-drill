@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, SafeAreaView, Platform, Linking, Alert } from 'react-native';
+import { View, Text, Pressable, StyleSheet, SafeAreaView, ScrollView, Platform, Linking, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSongs } from '@/store/useSongs';
 
@@ -43,7 +43,7 @@ export default function PracticeTab() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.sectionHeader}>Drills</Text>
         <DrillCard
           title="Note Identification"
@@ -59,6 +59,11 @@ export default function PracticeTab() {
           title="Inverse Note Finder"
           description="Tap the correct fret position for a given note name."
           onPress={() => router.push('/inverse-drill')}
+        />
+        <DrillCard
+          title="Fretboard Intervals"
+          description="Name the interval between two notes on the neck, or find one from a root."
+          onPress={() => router.push('/intervals')}
         />
         <DrillCard
           title="Chord Numbers"
@@ -80,14 +85,14 @@ export default function PracticeTab() {
           description="Save tab links with a mastery level and notes on what to practice."
           onPress={() => router.push('/songs')}
         />
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7' },
-  content: { flex: 1, padding: 16, gap: 12 },
+  content: { padding: 16, gap: 12, paddingBottom: 32 },
   sectionHeader: {
     fontSize: 13,
     fontWeight: '600',

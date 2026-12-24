@@ -10,6 +10,7 @@ import { FretRange, DEFAULT_FRET_RANGE } from '@/domain/fretRange';
 import { StringSelection, ALL_STRINGS, normalizeStringSelection } from '@/domain/stringSelection';
 import { NoteName } from '@/domain/noteName';
 import { FretPosition } from '@/domain/fretPosition';
+import type { FretIntervalMode, FretIntervalSet } from '@/domain/interval';
 
 const KEYS = {
   lifetimeStats: 'lifetimeStats',
@@ -25,6 +26,8 @@ const KEYS = {
   earTrainingSettings: 'earTrainingSettings',
   earNoteStats: 'earNoteStats',
   earNoteSettings: 'earNoteSettings',
+  fretIntervalStats: 'fretIntervalStats',
+  fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
 
@@ -43,6 +46,7 @@ const STAT_KEYS = [
   KEYS.speedGameBestScore,
   KEYS.earIntervalStats,
   KEYS.earNoteStats,
+  KEYS.fretIntervalStats,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -467,4 +471,81 @@ export async function ensureStorageVersion(): Promise<void> {
 /** Clears all lifetime stats and history, keeping settings. */
 export async function resetAllStats(): Promise<void> {
   await Promise.all(STAT_KEYS.map(key => AsyncStorage.removeItem(key)));
+}
+
+// ── Fretboard intervals ────────────────────────────────────────────────────
+
+export interface FretIntervalLifetimeStats {
+  totalAnswers: number;
+  correctAnswers: number;
+  solvedFirstTry: number;
+  bestStreak: number;
+}
+
+export const EMPTY_FRET_INTERVAL_STATS: FretIntervalLifetimeStats = {
+  totalAnswers: 0,
+  correctAnswers: 0,
+  solvedFirstTry: 0,
+  bestStreak: 0,
+};
+
+export interface FretIntervalSettings {
+  mode: FretIntervalMode;
+  set: FretIntervalSet;
+}
+
+export const DEFAULT_FRET_INTERVAL_SETTINGS: FretIntervalSettings = { mode: 'name', set: 'major' };
+
+function num(v: unknown): number {
+  return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+}
+
+export async function loadFretIntervalStats(): Promise<FretIntervalLifetimeStats> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.fretIntervalStats);
+    if (!raw) return EMPTY_FRET_INTERVAL_STATS;
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      totalAnswers: num(r.totalAnswers),
+      correctAnswers: num(r.correctAnswers),
+      solvedFirstTry: num(r.solvedFirstTry),
+      bestStreak: num(r.bestStreak),
+    };
+  } catch {
+    return EMPTY_FRET_INTERVAL_STATS;
+  }
+}
+
+export async function recordFretIntervalAttempt(params: {
+  correct: boolean;
+  isFirstTry: boolean;
+  currentStreak: number;
+}): Promise<FretIntervalLifetimeStats> {
+  const s = await loadFretIntervalStats();
+  const updated: FretIntervalLifetimeStats = {
+    totalAnswers: s.totalAnswers + 1,
+    correctAnswers: s.correctAnswers + (params.correct ? 1 : 0),
+    solvedFirstTry: s.solvedFirstTry + (params.correct && params.isFirstTry ? 1 : 0),
+    bestStreak: Math.max(s.bestStreak, params.currentStreak),
+  };
+  await AsyncStorage.setItem(KEYS.fretIntervalStats, JSON.stringify(updated));
+  return updated;
+}
+
+export async function loadFretIntervalSettings(): Promise<FretIntervalSettings> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.fretIntervalSettings);
+    if (!raw) return DEFAULT_FRET_INTERVAL_SETTINGS;
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      mode: r.mode === 'find' ? 'find' : 'name',
+      set: r.set === 'all' ? 'all' : 'major',
+    };
+  } catch {
+    return DEFAULT_FRET_INTERVAL_SETTINGS;
+  }
+}
+
+export async function saveFretIntervalSettings(settings: FretIntervalSettings): Promise<void> {
+  await AsyncStorage.setItem(KEYS.fretIntervalSettings, JSON.stringify(settings));
 }
