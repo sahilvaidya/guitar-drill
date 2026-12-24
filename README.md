@@ -46,6 +46,11 @@ as roadmap items are completed.
   random key, roots in orange, with one note picked out in purple; name its
   degree (1–7, or 1 2 ♭3 4 5 ♭6 ♭7 in minor keys). Bridges theory words
   to places on the neck.
+- **Name That Chord**: a chord chart appears (roots in orange) and you
+  pick its name from four, which mixes in the same root with other
+  qualities so you learn to read the shape. Start with the open chords,
+  then add every barre and power chord shape in all 12 keys. Star a chart
+  after answering to keep it in Saved Shapes.
 - **Progression Trainer**: get a common progression in a random key —
   I–IV–V, ii–V–I, I–V–vi–IV, I–vi–IV–V, vi–IV–I–V, or minor-key loops like
   i–VI–III–VII — and play it chord by chord: tap a voicing on the neck

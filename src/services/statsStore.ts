@@ -46,6 +46,7 @@ const KEYS = {
   triadPracticeSet: 'triadPracticeSet',
   reviewDeck: 'reviewDeck',
   scalePatternStats: 'scalePatternStats',
+  chordNamingStats: 'chordNamingStats',
   fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
@@ -73,6 +74,7 @@ const STAT_KEYS = [
   KEYS.triadPracticeMisses,
   KEYS.reviewDeck,
   KEYS.scalePatternStats,
+  KEYS.chordNamingStats,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -845,3 +847,7 @@ async function recordDrillAttempt(
 export const loadScalePatternStats = () => loadDrillStats(KEYS.scalePatternStats);
 export const recordScalePatternAttempt = (p: { correct: boolean; isFirstTry: boolean; currentStreak: number }) =>
   recordDrillAttempt(KEYS.scalePatternStats, p);
+
+export const loadChordNamingStats = () => loadDrillStats(KEYS.chordNamingStats);
+export const recordChordNamingAttempt = (p: { correct: boolean; isFirstTry: boolean; currentStreak: number }) =>
+  recordDrillAttempt(KEYS.chordNamingStats, p);
