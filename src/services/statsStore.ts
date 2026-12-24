@@ -7,6 +7,7 @@ import {
 } from '@/domain/earInterval';
 import { EarNoteSet, DEFAULT_EAR_NOTE_SET } from '@/domain/earNote';
 import { FretRange, DEFAULT_FRET_RANGE } from '@/domain/fretRange';
+import { StringSelection, ALL_STRINGS, normalizeStringSelection } from '@/domain/stringSelection';
 import { NoteName } from '@/domain/noteName';
 import { FretPosition } from '@/domain/fretPosition';
 
@@ -14,6 +15,7 @@ const KEYS = {
   lifetimeStats: 'lifetimeStats',
   practiceMode: 'practiceMode',
   fretRange: 'fretRange',
+  stringSelection: 'stringSelection',
   recentMisses: 'recentMisses',
   timingStats: 'timingStats',
   inverseLifetimeStats: 'inverseLifetimeStats',
@@ -166,6 +168,20 @@ export async function loadFretRange(): Promise<FretRange> {
 
 export async function saveFretRange(range: FretRange): Promise<void> {
   await AsyncStorage.setItem(KEYS.fretRange, JSON.stringify(range));
+}
+
+export async function loadStringSelection(): Promise<StringSelection> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.stringSelection);
+    if (!raw) return ALL_STRINGS;
+    return normalizeStringSelection(JSON.parse(raw));
+  } catch {
+    return ALL_STRINGS;
+  }
+}
+
+export async function saveStringSelection(strings: StringSelection): Promise<void> {
+  await AsyncStorage.setItem(KEYS.stringSelection, JSON.stringify(strings));
 }
 
 export async function loadRecentMisses(): Promise<RecentMiss[]> {

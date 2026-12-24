@@ -1,4 +1,4 @@
-import { makePromptAtIndex, makeRandomPrompt, evaluate } from '../../src/services/quizEngine';
+import { makePromptAtIndex, makeRandomPrompt, evaluate, buildPositions, hasPlayablePositions } from '../../src/services/quizEngine';
 import { DEFAULT_FRET_RANGE } from '../../src/domain/fretRange';
 
 const naturalConfig = { mode: 'natural' as const, fretRange: DEFAULT_FRET_RANGE };
@@ -66,5 +66,36 @@ describe('fret range filtering', () => {
     const prompts = Array.from({ length: 30 }, (_, i) => makePromptAtIndex(config, i));
     const allInRange = prompts.every(p => p.position.fret >= 5 && p.position.fret <= 7);
     expect(allInRange).toBe(true);
+  });
+});
+
+describe('string selection', () => {
+  const config = { mode: 'natural' as const, fretRange: DEFAULT_FRET_RANGE, strings: [1, 4] };
+
+  test('buildPositions only includes selected strings', () => {
+    const idx = new Set(buildPositions(config).map(p => p.string.index));
+    expect([...idx].sort()).toEqual([1, 4]);
+  });
+
+  test('random prompts stay on selected strings', () => {
+    for (let i = 0; i < 100; i++) {
+      expect([1, 4]).toContain(makeRandomPrompt(config).position.string.index);
+    }
+  });
+});
+
+describe('hasPlayablePositions', () => {
+  test('true for the default config', () => {
+    expect(hasPlayablePositions({ mode: 'natural', fretRange: DEFAULT_FRET_RANGE })).toBe(true);
+  });
+
+  test('false when natural mode leaves no notes on the selected strings and frets', () => {
+    // B string, fret 2 is C#; fret 11 on every string is a sharp/flat.
+    expect(hasPlayablePositions({ mode: 'natural', fretRange: { start: 2, end: 2 }, strings: [4] })).toBe(false);
+    expect(hasPlayablePositions({ mode: 'natural', fretRange: { start: 11, end: 11 } })).toBe(false);
+  });
+
+  test('chromatic mode always has notes', () => {
+    expect(hasPlayablePositions({ mode: 'chromatic', fretRange: { start: 11, end: 11 }, strings: [4] })).toBe(true);
   });
 });

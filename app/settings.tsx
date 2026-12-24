@@ -6,6 +6,7 @@ import { Stack } from 'expo-router';
 import { usePracticeSession } from '@/store/usePracticeSession';
 import { clampedFretRange } from '@/domain/fretRange';
 import { GUITAR_STRINGS } from '@/domain/guitarString';
+import { toggleString } from '@/domain/stringSelection';
 import { resetAllStats } from '@/services/statsStore';
 
 function Stepper({
@@ -33,7 +34,9 @@ function Stepper({
 }
 
 export default function SettingsScreen() {
-  const { mode, fretRange, recentMisses, setMode, setFretRange, initialize } = usePracticeSession();
+  const {
+    mode, fretRange, strings, noPlayableNotes, recentMisses, setMode, setFretRange, setStrings, initialize,
+  } = usePracticeSession();
 
   function confirmReset() {
     Alert.alert(
@@ -100,6 +103,34 @@ export default function SettingsScreen() {
             </View>
           </View>
 
+          {/* Strings */}
+          <Text style={styles.sectionHeader}>Strings</Text>
+          <View style={styles.card}>
+            <View style={styles.segmented}>
+              {GUITAR_STRINGS.map(str => {
+                const active = strings.includes(str.index);
+                return (
+                  <Pressable
+                    key={str.name}
+                    style={[styles.segment, active && styles.segmentActive]}
+                    onPress={() => setStrings(toggleString(strings, str.index))}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={`${str.label} string`}
+                  >
+                    <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{str.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {noPlayableNotes && (
+            <Text style={styles.warning} accessibilityRole="alert">
+              These settings don't include any notes. Widen the fret range, add strings, or switch to Chromatic.
+            </Text>
+          )}
+
           {/* Recent misses */}
           <Text style={styles.sectionHeader}>Recent Misses</Text>
           <View style={styles.card}>
@@ -144,6 +175,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7' },
   scroll: { padding: 16, gap: 8, paddingBottom: 40 },
+  warning: { color: '#FF3B30', fontSize: 13, marginTop: 8, marginHorizontal: 4 },
   sectionHeader: {
     fontSize: 13, fontWeight: '600', color: '#8E8E93',
     textTransform: 'uppercase', letterSpacing: 0.5,
