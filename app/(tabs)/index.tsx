@@ -2,6 +2,10 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, SafeAreaView, ScrollView, Platform, Linking, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSongs } from '@/store/useSongs';
+import { useReview, dueCount } from '@/store/useReview';
+import { loadReviewDeck } from '@/services/statsStore';
+import { ReviewItem } from '@/domain/spacedRepetition';
+import { useFocusEffect } from 'expo-router';
 
 interface DrillCardProps {
   title: string;
@@ -32,6 +36,14 @@ export default function PracticeTab() {
 
   React.useEffect(() => { loadSongs(); }, [loadSongs]);
 
+  // Due count refreshes whenever the tab comes back into view (e.g. after a review)
+  const now = useReview(s => s.now);
+  const [reviewDeck, setReviewDeck] = React.useState<ReviewItem[] | null>(null);
+  useFocusEffect(React.useCallback(() => {
+    loadReviewDeck().then(setReviewDeck).catch(() => {});
+  }, []));
+  const due = reviewDeck ? dueCount(reviewDeck, now()) : 0;
+
   const practiceRandomSong = async () => {
     const song = await pickForPractice();
     if (!song) {
@@ -44,6 +56,16 @@ export default function PracticeTab() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.sectionHeader}>Review</Text>
+        <DrillCard
+          title={due > 0 ? `Review · ${due} due today` : 'Review'}
+          description={
+            reviewDeck && reviewDeck.length > 0
+              ? 'Spaced repetition: notes, triads and chords you’ve missed or saved, timed so they stick.'
+              : 'Spaced repetition for what you’re learning. Start with the bass-string notes.'
+          }
+          onPress={() => router.push('/review')}
+        />
         <Text style={styles.sectionHeader}>Drills</Text>
         <DrillCard
           title="Note Identification"

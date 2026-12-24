@@ -13,6 +13,7 @@ import { NoteName } from '@/domain/noteName';
 import { FretPosition } from '@/domain/fretPosition';
 import type { FretIntervalMode, FretIntervalSet } from '@/domain/interval';
 import type { TriadPracticeSet } from '@/domain/triadPractice';
+import { ReviewItem, parseReviewItem } from '@/domain/spacedRepetition';
 import {
   DEFAULT_EAR_CHORD_SETTINGS, EAR_CHORD_STYLES, EarChordSettings, EarChordStyle,
 } from '@/domain/earChord';
@@ -43,6 +44,7 @@ const KEYS = {
   triadPracticeStats: 'triadPracticeStats',
   triadPracticeMisses: 'triadPracticeMisses',
   triadPracticeSet: 'triadPracticeSet',
+  reviewDeck: 'reviewDeck',
   fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
@@ -68,6 +70,7 @@ const STAT_KEYS = [
   KEYS.earIntervalAccuracy,
   KEYS.triadPracticeStats,
   KEYS.triadPracticeMisses,
+  KEYS.reviewDeck,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -777,4 +780,27 @@ export async function loadTriadPracticeSet(): Promise<TriadPracticeSet> {
 
 export async function saveTriadPracticeSet(set: TriadPracticeSet): Promise<void> {
   await AsyncStorage.setItem(KEYS.triadPracticeSet, set);
+}
+
+// ── Spaced repetition review ───────────────────────────────────────────────
+
+export async function loadReviewDeck(): Promise<ReviewItem[]> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.reviewDeck);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const out: ReviewItem[] = [];
+    for (const r of parsed) {
+      const item = parseReviewItem(r);
+      if (item && !seen.has(item.id)) { seen.add(item.id); out.push(item); }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export async function saveReviewDeck(deck: ReviewItem[]): Promise<void> {
+  await AsyncStorage.setItem(KEYS.reviewDeck, JSON.stringify(deck));
 }
