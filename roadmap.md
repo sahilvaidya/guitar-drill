@@ -98,6 +98,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Practice log** (`app/practice-log.tsx`, `app/practice-log-edit.tsx`; "Log Practice" and "Practice Log" cards on the Practice tab): user-entered sessions — local day (‹ › stepper, no future days), minutes (presets 5–90 or typed, 1–600), category (fretboard notes, ear training, chords, scales, songs, technique, theory), optional saved song when the category is Songs, notes. List grouped by day with daily totals; tap to edit or delete. After "Practice a Random Song" an inline "Played X? Log it" prompt opens the editor with the song filled in. Domain `src/domain/practiceLog.ts` (clean/validate, `groupByDay`, `formatMinutes`, `dayLabel`, defensive parse), persistence `src/services/practiceLogStore.ts` (`practiceLog`; user data, so not cleared by "reset stats"), store `src/store/usePracticeLog.ts`
 
+- **Practice log aggregations** (`src/domain/practiceStats.ts`, shown by `src/components/PracticeSummary.tsx` above the log): current streak of practice days (still alive until a day is missed, so it isn't shown broken before today's session), longest streak, this week's total (weeks start Monday), This week / This month minutes by category with bars, the last 8 weeks as a mini bar chart, and time per song (minutes and sessions, top 5). All pure functions with unit tests
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -111,7 +113,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ### Goal 5 — Practice log and recommendations
 
-- **Aggregations** — weekly/monthly totals by category, streak of practice days, and time-per-song, all computed from the log in pure functions with unit tests.
 - **Recommendations** — surface what deserves more time based on the log and existing data: categories with little recent time, songs at low mastery that haven't been practiced lately, and drill areas with weak accuracy. Rule-based first (simple thresholds over the aggregations); no network or ML.
 
 ## Later Roadmap
@@ -127,4 +128,4 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ## Next Agent Task
 
-Add **Aggregations** to the Practice Log (Goal 5): weekly/monthly totals by category, practice-day streaks and time per song, computed in pure functions with unit tests. Then update this file and `README.md`.
+Add rule-based **Recommendations** to the Practice Log (Goal 5): categories with little recent time, low-mastery songs not practiced lately, and drill areas with weak accuracy. Pure functions with tests, then update this file and `README.md`.

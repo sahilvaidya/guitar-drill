@@ -63,7 +63,9 @@ as roadmap items are completed.
   songs, technique, theory), an optional saved song and notes. Quick-add
   from the Practice tab; after "Practice a Random Song" a one-tap "Log it"
   prompt fills in the song for you. Sessions are listed day by day with
-  daily totals.
+  daily totals. Above the list: your current and best streak of
+  practice days, this week's or this month's minutes by category, the last
+  eight weeks at a glance, and time per song.
 
 ### Ear Training
 

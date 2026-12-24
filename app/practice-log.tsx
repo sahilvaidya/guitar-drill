@@ -7,6 +7,7 @@ import {
   PRACTICE_CATEGORY_COLOR, PRACTICE_CATEGORY_LABEL, dayLabel, formatMinutes, groupByDay,
 } from '@/domain/practiceLog';
 import { localDay } from '@/domain/spacedRepetition';
+import PracticeSummary from '@/components/PracticeSummary';
 
 export default function PracticeLogScreen() {
   const router = useRouter();
@@ -40,6 +41,8 @@ export default function PracticeLogScreen() {
           Nothing logged yet. Tap Add after you practice: how long, what you worked on, and any notes.
         </Text>
       )}
+
+      {entries.length > 0 && <PracticeSummary entries={entries} today={today} songs={songs} />}
 
       {groupByDay(entries).map(group => (
         <View key={group.day} style={styles.group}>
