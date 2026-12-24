@@ -132,6 +132,18 @@ export function renderChordWav(prompt: EarChordPrompt): Uint8Array {
   return encodeWavPcm16(renderChordTone(prompt));
 }
 
+export const MELODY_STEP_SECONDS = 0.5;
+export const MELODY_RING_SECONDS = 0.9;
+
+/** A phrase of single plucks, one every MELODY_STEP_SECONDS. */
+export function renderMelodyTone(midis: number[]): Float32Array {
+  return mixPlucks(midis, midis.map((_, i) => i * MELODY_STEP_SECONDS), MELODY_RING_SECONDS);
+}
+
+export function renderMelodyWav(midis: number[]): Uint8Array {
+  return encodeWavPcm16(renderMelodyTone(midis));
+}
+
 /** Encodes mono float samples as a 16-bit PCM WAV byte buffer. */
 export function encodeWavPcm16(
   samples: Float32Array,

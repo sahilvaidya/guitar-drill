@@ -14,6 +14,9 @@ import type { FretIntervalMode, FretIntervalSet } from '@/domain/interval';
 import {
   DEFAULT_EAR_CHORD_SETTINGS, EAR_CHORD_STYLES, EarChordSettings, EarChordStyle,
 } from '@/domain/earChord';
+import {
+  DEFAULT_EAR_MELODY_SETTINGS, EarMelodySettings, MELODY_LENGTHS, MelodyLength,
+} from '@/domain/earMelody';
 
 const KEYS = {
   lifetimeStats: 'lifetimeStats',
@@ -32,6 +35,8 @@ const KEYS = {
   fretIntervalStats: 'fretIntervalStats',
   earChordStats: 'earChordStats',
   earChordSettings: 'earChordSettings',
+  earMelodyStats: 'earMelodyStats',
+  earMelodySettings: 'earMelodySettings',
   fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
@@ -53,6 +58,7 @@ const STAT_KEYS = [
   KEYS.earNoteStats,
   KEYS.fretIntervalStats,
   KEYS.earChordStats,
+  KEYS.earMelodyStats,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -611,4 +617,74 @@ export async function loadEarChordSettings(): Promise<EarChordSettings> {
 
 export async function saveEarChordSettings(settings: EarChordSettings): Promise<void> {
   await AsyncStorage.setItem(KEYS.earChordSettings, JSON.stringify(settings));
+}
+
+// ── Melodic dictation ──────────────────────────────────────────────────────
+
+export interface EarMelodyLifetimeStats {
+  /** Notes tapped, right or wrong. */
+  totalTaps: number;
+  correctTaps: number;
+  phrasesSolved: number;
+  /** Phrases tapped back with no wrong notes. */
+  cleanPhrases: number;
+  bestStreak: number;
+}
+
+export const EMPTY_EAR_MELODY_STATS: EarMelodyLifetimeStats = {
+  totalTaps: 0, correctTaps: 0, phrasesSolved: 0, cleanPhrases: 0, bestStreak: 0,
+};
+
+export async function loadEarMelodyStats(): Promise<EarMelodyLifetimeStats> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.earMelodyStats);
+    if (!raw) return EMPTY_EAR_MELODY_STATS;
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      totalTaps: num(r.totalTaps),
+      correctTaps: num(r.correctTaps),
+      phrasesSolved: num(r.phrasesSolved),
+      cleanPhrases: num(r.cleanPhrases),
+      bestStreak: num(r.bestStreak),
+    };
+  } catch {
+    return EMPTY_EAR_MELODY_STATS;
+  }
+}
+
+export async function recordEarMelodyTap(params: {
+  correct: boolean;
+  /** Set when this tap finished the phrase. */
+  finishedPhrase?: { clean: boolean; streak: number };
+}): Promise<EarMelodyLifetimeStats> {
+  const s = await loadEarMelodyStats();
+  const f = params.finishedPhrase;
+  const updated: EarMelodyLifetimeStats = {
+    totalTaps: s.totalTaps + 1,
+    correctTaps: s.correctTaps + (params.correct ? 1 : 0),
+    phrasesSolved: s.phrasesSolved + (f ? 1 : 0),
+    cleanPhrases: s.cleanPhrases + (f?.clean ? 1 : 0),
+    bestStreak: Math.max(s.bestStreak, f?.streak ?? 0),
+  };
+  await AsyncStorage.setItem(KEYS.earMelodyStats, JSON.stringify(updated));
+  return updated;
+}
+
+export async function loadEarMelodySettings(): Promise<EarMelodySettings> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.earMelodySettings);
+    if (!raw) return DEFAULT_EAR_MELODY_SETTINGS;
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      length: MELODY_LENGTHS.includes(r.length as MelodyLength)
+        ? (r.length as MelodyLength)
+        : DEFAULT_EAR_MELODY_SETTINGS.length,
+    };
+  } catch {
+    return DEFAULT_EAR_MELODY_SETTINGS;
+  }
+}
+
+export async function saveEarMelodySettings(settings: EarMelodySettings): Promise<void> {
+  await AsyncStorage.setItem(KEYS.earMelodySettings, JSON.stringify(settings));
 }

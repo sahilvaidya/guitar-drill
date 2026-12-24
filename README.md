@@ -69,6 +69,11 @@ as roadmap items are completed.
   major 7 and minor 7. Play it strummed (low string first, like a guitar)
   or arpeggiated, replay anytime, and get a one-line "what to listen for"
   hint after each correct answer.
+- **Melodic Dictation**: hear a short phrase (3, 4 or 5 notes) in a stated
+  major key and tap it back on the fretboard. Phrases start on the root and
+  move by step through the scale; any octave counts. Each right note turns
+  green and numbered, a wrong one flashes red so you can listen again, and
+  the finished phrase is spelled out and played once more.
 
 ### Study
 
