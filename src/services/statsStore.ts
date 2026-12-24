@@ -45,6 +45,7 @@ const KEYS = {
   triadPracticeMisses: 'triadPracticeMisses',
   triadPracticeSet: 'triadPracticeSet',
   reviewDeck: 'reviewDeck',
+  scalePatternStats: 'scalePatternStats',
   fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
@@ -71,6 +72,7 @@ const STAT_KEYS = [
   KEYS.triadPracticeStats,
   KEYS.triadPracticeMisses,
   KEYS.reviewDeck,
+  KEYS.scalePatternStats,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -804,3 +806,42 @@ export async function loadReviewDeck(): Promise<ReviewItem[]> {
 export async function saveReviewDeck(deck: ReviewItem[]): Promise<void> {
   await AsyncStorage.setItem(KEYS.reviewDeck, JSON.stringify(deck));
 }
+
+// ── Shared simple drill stats (answers, correct, first-try solves, best streak) ──
+
+export type DrillLifetimeStats = FretIntervalLifetimeStats;
+
+async function loadDrillStats(key: string): Promise<DrillLifetimeStats> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    if (!raw) return EMPTY_FRET_INTERVAL_STATS;
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      totalAnswers: num(r.totalAnswers),
+      correctAnswers: num(r.correctAnswers),
+      solvedFirstTry: num(r.solvedFirstTry),
+      bestStreak: num(r.bestStreak),
+    };
+  } catch {
+    return EMPTY_FRET_INTERVAL_STATS;
+  }
+}
+
+async function recordDrillAttempt(
+  key: string,
+  params: { correct: boolean; isFirstTry: boolean; currentStreak: number },
+): Promise<DrillLifetimeStats> {
+  const s = await loadDrillStats(key);
+  const updated: DrillLifetimeStats = {
+    totalAnswers: s.totalAnswers + 1,
+    correctAnswers: s.correctAnswers + (params.correct ? 1 : 0),
+    solvedFirstTry: s.solvedFirstTry + (params.correct && params.isFirstTry ? 1 : 0),
+    bestStreak: Math.max(s.bestStreak, params.currentStreak),
+  };
+  await AsyncStorage.setItem(key, JSON.stringify(updated));
+  return updated;
+}
+
+export const loadScalePatternStats = () => loadDrillStats(KEYS.scalePatternStats);
+export const recordScalePatternAttempt = (p: { correct: boolean; isFirstTry: boolean; currentStreak: number }) =>
+  recordDrillAttempt(KEYS.scalePatternStats, p);

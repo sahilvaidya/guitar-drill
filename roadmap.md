@@ -102,6 +102,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Practice recommendations** ("Worth your time" card on the Practice Log, `src/components/PracticeSuggestions.tsx`): rule-based, no network or ML (`src/domain/practiceRecommendations.ts`). In order, up to 4: review items due today; Note Finder accuracy under 80% (after 20+ answers); the weakest ear interval under 60% first-try (after 5+ prompts); the stalest Learning / Working-on-it song not played (random pick or logged session) in 7+ days, or never; categories with logged history but nothing in the last 14 days, stalest first. Each links to the screen that helps. Goal 5 (practice log and recommendations) is complete
 
+- **Scale Degrees drill** (`app/scale-degrees.tsx`, Practice tab): one of the five CAGED full-scale positions, moved into a random key so it fits frets 0–12 (`boxShiftForKey`), drawn with the root orange and other notes grey; one note is purple — name its degree. Major keys (1–7) or minor keys (1 2 ♭3 4 5 ♭6 ♭7), relative-minor framing of the same boxes. Degrees come from the canonical pitch class, tested against every key × box × mode. Domain `src/domain/scaleDegreeDrill.ts`; store via the new `createAnswerDrill` factory (`src/store/useAnswerDrill.ts`) with the shared `AnswerDrillLayout` screen layout; lifetime stats `scalePatternStats` (reset with the others)
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -119,8 +121,6 @@ All near-term goals are complete; see the Later Roadmap.
 
 ### Bonus
 
-- **Scale degree drills** — given a highlighted scale pattern on the fretboard, the user identifies the scale degree of a highlighted note (e.g. "what degree is this in G major?"). Bridges music theory vocabulary to physical fretboard positions.
-
 - **Chord progression trainer** — show a progression (e.g. ii–V–I in G) and let the user practice finding the chord voicings up the neck in sequence. Teaches functional harmony and common movement patterns.
 
 - **Chord naming quiz** — show a chord shape on the fretboard, ask the user to name it (the reverse of the Chord Detector tool; detection logic in `src/domain/chordDetect.ts` can generate and validate prompts).
@@ -128,4 +128,4 @@ All near-term goals are complete; see the Later Roadmap.
 
 ## Next Agent Task
 
-Build the **Scale degree drill** from the Later Roadmap: given a highlighted scale pattern on the fretboard, name the degree of a highlighted note. Add tests, then update this file and `README.md`.
+Build the **Chord progression trainer** from the Later Roadmap: show a progression (e.g. ii–V–I in G) and practise finding its voicings up the neck in order. Add tests, then update this file and `README.md`.
