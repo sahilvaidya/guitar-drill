@@ -13,6 +13,8 @@ import {
 import { GUITAR_STRINGS } from '@/domain/guitarString';
 import ScaleBoxDiagramView from '@/components/ScaleBoxDiagramView';
 import IntervalRunView from '@/components/IntervalRunView';
+import SaveShapeButton from '@/components/SaveShapeButton';
+import { ScaleBoxFamily } from '@/domain/savedDiagram';
 
 type Section = 'pentatonic' | 'scale' | 'thirds' | 'sixths';
 
@@ -88,11 +90,13 @@ function BoxCard({
   position,
   mode,
   maxOffset,
+  family,
 }: {
   box: CagedBox;
   position: number;
   mode: KeyMode;
   maxOffset: number;
+  family: ScaleBoxFamily;
 }) {
   const color = MODE_COLOR[mode];
   return (
@@ -103,9 +107,10 @@ function BoxCard({
             {boxShapeName(box, mode)} shape
           </Text>
         </View>
-        <Text style={styles.cardSubtitle}>
+        <Text style={[styles.cardSubtitle, styles.cardSubtitleFlex]}>
           Position {position} · frets {box.baseFret}–{box.baseFret + maxOffset}
         </Text>
+        <SaveShapeButton diagram={{ kind: 'scaleBox', family, mode, box, position }} />
       </View>
       <ScaleBoxDiagramView box={box} mode={mode} color={color} />
     </View>
@@ -118,7 +123,9 @@ function BoxSection({
   onModeChange,
   intro,
   exampleKey,
+  family,
 }: {
+  family: ScaleBoxFamily;
   boxes: CagedBox[];
   mode: KeyMode;
   onModeChange: (m: KeyMode) => void;
@@ -140,6 +147,7 @@ function BoxSection({
           position={i + 1}
           mode={mode}
           maxOffset={Math.max(...box.frets.flat())}
+          family={family}
         />
       ))}
     </>
@@ -210,6 +218,7 @@ export default function CagedScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {section === 'pentatonic' && (
           <BoxSection
+            family="pentatonic"
             boxes={PENTATONIC_BOXES}
             mode={mode}
             onModeChange={setMode}
@@ -219,6 +228,7 @@ export default function CagedScreen() {
         )}
         {section === 'scale' && (
           <BoxSection
+            family="scale"
             boxes={SCALE_BOXES}
             mode={mode}
             onModeChange={setMode}
@@ -319,4 +329,5 @@ const styles = StyleSheet.create({
   shapeBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
   shapeBadgeText: { fontSize: 13, fontWeight: '700', letterSpacing: 0.2 },
   cardSubtitle: { fontSize: 12, color: '#8E8E93', fontWeight: '500' },
+  cardSubtitleFlex: { flex: 1 },
 });

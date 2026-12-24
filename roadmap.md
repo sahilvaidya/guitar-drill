@@ -74,6 +74,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Note Identification drill** (`app/(tabs)/ear/notes.tsx`): hear a single synthesized plucked note and name it. Pitch range C3–C5 (MIDI 48–72). Note set setting: Natural (A–G, default) or Chromatic (all 12); answer grid always shows every note in the active set. Auto-plays each new prompt; Replay button available until solved. On a correct answer the note plays again immediately (confirmation replay), feedback shows "✓ Correct — {note}{octave}" (e.g. "C4"), then auto-advances after 1.5s. Wrong answers show "✗ Incorrect — listen again" and allow retry with the Replay button still active. No immediate pitch-class repeat between consecutive prompts. Domain logic in `src/domain/earNote.ts`; session flow in `src/store/useEarNoteId.ts`; lifetime stats + settings persisted in `statsStore.ts` under separate keys. Single-note WAV renderer (`renderNoteWav`) added to `toneSynth.ts`; `playNotePrompt` added to `earAudio.ts`. Unit tests cover domain (pitch class constraints, no-repeat, noteOctaveLabel spot checks), WAV synthesis, store flow, and persistence.
 
+- **Saved Shapes (favorites)**: a ☆ button on every Chord Shapes chart, Triad shape, and CAGED pentatonic/scale box saves a self-contained snapshot of that diagram (`src/domain/savedDiagram.ts`: `DiagramSnapshot` union for chord / triad / scaleBox, stable `diagramKey`, titles, defensive `parseDiagram`). Persisted under `savedShapes` in AsyncStorage (`src/services/libraryStore.ts`), state in `src/store/useSavedShapes.ts` (single shared load so a toggle never overwrites unloaded saves), star in `src/components/SaveShapeButton.tsx`, any snapshot redrawn by `src/components/DiagramSnapshotView.tsx`. Study tab gained a "My Library" section with the Saved Shapes screen (`app/(tabs)/study/saved.tsx`), grouped Chords / Triads / Scale boxes
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -86,8 +88,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 ## Near-Term Roadmap
 
 ### Goal 3 — Add new info in one place
-
-- **Bookmarking / favorites** — a star button on any reference diagram (triad shape, chord voicing, scale pattern) that saves it to a "My Saved Shapes" list. The list lives in AsyncStorage and is accessible from a dedicated tab or section for quick review. Simpler entry point before a full library.
 
 - **Personal Library ("My Library")** — a section where the user can save chord shapes, scale patterns, fingering notes, and free-text observations. Each entry has a type (chord / scale / note), a label the user sets, and an optional diagram snapshot. "Save to My Library" button appears on any generated diagram. Persisted in AsyncStorage. Acts as the single place to capture things learned outside the app (from lessons, YouTube, etc.).
 
