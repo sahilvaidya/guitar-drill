@@ -12,6 +12,7 @@ import { StringSelection, ALL_STRINGS, normalizeStringSelection } from '@/domain
 import { NoteName } from '@/domain/noteName';
 import { FretPosition } from '@/domain/fretPosition';
 import type { FretIntervalMode, FretIntervalSet } from '@/domain/interval';
+import type { TriadPracticeSet } from '@/domain/triadPractice';
 import {
   DEFAULT_EAR_CHORD_SETTINGS, EAR_CHORD_STYLES, EarChordSettings, EarChordStyle,
 } from '@/domain/earChord';
@@ -39,6 +40,9 @@ const KEYS = {
   earMelodyStats: 'earMelodyStats',
   earMelodySettings: 'earMelodySettings',
   earIntervalAccuracy: 'earIntervalAccuracy',
+  triadPracticeStats: 'triadPracticeStats',
+  triadPracticeMisses: 'triadPracticeMisses',
+  triadPracticeSet: 'triadPracticeSet',
   fretIntervalSettings: 'fretIntervalSettings',
   storageVersion: 'storageVersion',
 } as const;
@@ -62,6 +66,8 @@ const STAT_KEYS = [
   KEYS.earChordStats,
   KEYS.earMelodyStats,
   KEYS.earIntervalAccuracy,
+  KEYS.triadPracticeStats,
+  KEYS.triadPracticeMisses,
 ];
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -719,4 +725,56 @@ export async function loadEarIntervalAccuracy(): Promise<IntervalAccuracy> {
 
 export async function saveEarIntervalAccuracy(accuracy: IntervalAccuracy): Promise<void> {
   await AsyncStorage.setItem(KEYS.earIntervalAccuracy, JSON.stringify(accuracy));
+}
+
+// ── Triad practice ─────────────────────────────────────────────────────────
+
+/** Same shape as the other drills: answers, correct, first-try solves, best streak. */
+export type TriadPracticeStats = FretIntervalLifetimeStats;
+
+export async function loadTriadPracticeStats(): Promise<TriadPracticeStats> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.triadPracticeStats);
+    if (!raw) return EMPTY_FRET_INTERVAL_STATS;
+    const r = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      totalAnswers: num(r.totalAnswers),
+      correctAnswers: num(r.correctAnswers),
+      solvedFirstTry: num(r.solvedFirstTry),
+      bestStreak: num(r.bestStreak),
+    };
+  } catch {
+    return EMPTY_FRET_INTERVAL_STATS;
+  }
+}
+
+export async function saveTriadPracticeStats(stats: TriadPracticeStats): Promise<void> {
+  await AsyncStorage.setItem(KEYS.triadPracticeStats, JSON.stringify(stats));
+}
+
+export async function loadTriadPracticeMisses(): Promise<string[]> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.triadPracticeMisses);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveTriadPracticeMisses(misses: string[]): Promise<void> {
+  await AsyncStorage.setItem(KEYS.triadPracticeMisses, JSON.stringify(misses));
+}
+
+export async function loadTriadPracticeSet(): Promise<TriadPracticeSet> {
+  try {
+    const raw = await AsyncStorage.getItem(KEYS.triadPracticeSet);
+    return raw === 'all' ? 'all' : 'majorMinor';
+  } catch {
+    return 'majorMinor';
+  }
+}
+
+export async function saveTriadPracticeSet(set: TriadPracticeSet): Promise<void> {
+  await AsyncStorage.setItem(KEYS.triadPracticeSet, set);
 }

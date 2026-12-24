@@ -54,7 +54,7 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 - Expo Router navigation: Home → Drill → Settings
 - EAS Build pipeline with TestFlight distribution
 - **Bottom tab navigation**: Practice tab (existing drills) + Study tab (new reference section)
-- **Study section framework**: Study home with topic cards (Chord Shapes, Triads, CAGED, Scales & Keys theory page, and the fretboard Scales module); Triads screen shows the reference (the empty Practice segment was removed before App Store release)
+- **Study section framework**: Study home with topic cards (Chord Shapes, Triads, CAGED, Scales & Keys theory page, and the fretboard Scales module); Triads screen has Reference and Practice segments
 - **Triad domain** (`src/domain/triad.ts`): `TriadQuality` type, interval tables, formula/description/color lookup maps, `triadNotes()` pure function; all four qualities (major/minor/diminished/augmented) covered
 - **Triad shapes** (`src/domain/triadShapes.ts`): all 3 closed-position voicings (root pos / 1st inv / 2nd inv) for all 4 qualities on strings G·B·e; `NoteRole` type with display labels; full musical verification via 96 unit tests (interval relationships + spot-checks for C major/minor/dim/aug)
 - **TriadDiagramView** (`src/components/TriadDiagramView.tsx`): SVG chord diagram showing 3 strings × 4 fret spaces with role-labelled dots (R solid, others tinted); quality-color-coded; inversion label below
@@ -92,6 +92,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **Interval Training enhancements**: adaptive weighting — first answers are tallied per interval (`earIntervalAccuracy`, reset with the other stats) and `generateEarIntervalPrompt` takes the tally, weighting each interval `1 + 4 × misses / (prompts + 1)` (`intervalWeight`, `tallyFirstAnswer`, `weakestInterval` in `earInterval.ts`); an "Accuracy by interval" card with a bar per interval in the current level and the weakest one named; and a persisted "Show answers on the fretboard" switch (`showOnFretboard` in `EarTrainingSettings`, old saved settings default to off) that draws the heard pair as a compact two-string shape after a correct answer (`shapeForPitches` in `interval.ts`, tested for every interval from E2 to E4). Goal 4 (ear training expansion) is complete
 
+- **Triad practice drill** (Triads › Practice, `src/components/TriadPracticeView.tsx`): names a triad (root + quality, colour-coded, with its formula) and you tap its three notes in any order on a 12-button chromatic grid (accidentals show both spellings, C♯/D♭); found notes fill three slots, a wrong note flashes red and keeps the prompt; a solve shows the triad spelled for its key and auto-advances after 1.5s. Sets: major & minor (24) or all four qualities (48), persisted. Adaptive weighting mirrors the Note Finder: each recent miss (last 20, one per prompt) adds 4 to a triad's base weight of 1; never the same triad twice in a row. Domain `src/domain/triadPractice.ts`, store `src/store/useTriadPractice.ts`, stats/misses/set in `statsStore.ts` (stats and misses reset with the others)
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -104,8 +106,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 ## Near-Term Roadmap
 
 ### Goal 1 — Practice / remember what you know
-
-- **Triad practice drill** — add a Practice segment back to the Triads screen. Show a triad quality and root; the user selects the correct set of notes from an answer grid (or taps positions on the fretboard). Uses `triadNotes()` from `src/domain/triad.ts`. Adaptive weighting applies the same way as the Note Finder.
 
 - **Spaced repetition / review sessions** — a "Review" entry point (on the Home or Practice tab) that surfaces items due today based on a lightweight SRS schedule (e.g. SM-2 variant). Each item is a fret position, chord shape, or scale pattern. Review history stored in AsyncStorage alongside existing stats. Complements the existing adaptive engine (which weights by miss frequency) with a time-based forgetting curve.
 
@@ -128,4 +128,4 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ## Next Agent Task
 
-Build the **Triad practice drill** (Goal 1): a Practice segment on the Triads screen that shows a triad quality and root and asks for its notes, with adaptive weighting like the Note Finder. Add tests, then update this file and `README.md`.
+Build **Spaced repetition review** (Goal 1): a Review entry on the Practice tab that surfaces items due today on an SM-2-style schedule (fret positions, chord shapes, triads), with review history in AsyncStorage. Add tests, then update this file and `README.md`.
