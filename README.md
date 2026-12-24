@@ -66,6 +66,11 @@ as roadmap items are completed.
   to save it. Study › My Library › Saved Shapes keeps them in one list,
   grouped by kind and drawn the same way, for quick review. Tap the star
   again to remove one.
+- **My Library**: one place for things you learn anywhere — a voicing from
+  a lesson, a scale pattern from a video, or a free-text note. Each entry
+  has a type (chord, scale, or note), your own label, notes, and optionally
+  a diagram attached from Saved Shapes ("Save to My Library with notes").
+  Search and filter by type.
 - **Chord Shapes library**: classic chord charts for the open-position
   staples, open 7th chords, sus chords, E-family and A-family barre shapes
   (major, minor, 7, m7, maj7), and power chords. A root-note picker

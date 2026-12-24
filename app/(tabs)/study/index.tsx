@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSavedShapes } from '@/store/useSavedShapes';
+import { useLibrary } from '@/store/useLibrary';
 
 interface StudyTopicCardProps {
   title: string;
@@ -51,7 +52,11 @@ export default function StudyHomeScreen() {
   const savedCount = useSavedShapes(s => s.saved.length);
   const ensureSavedLoaded = useSavedShapes(s => s.ensureLoaded);
 
+  const libraryCount = useLibrary(s => s.entries.length);
+  const ensureLibraryLoaded = useLibrary(s => s.ensureLoaded);
+
   React.useEffect(() => { ensureSavedLoaded(); }, [ensureSavedLoaded]);
+  React.useEffect(() => { ensureLibraryLoaded(); }, [ensureLibraryLoaded]);
 
   return (
     <ScrollView
@@ -60,6 +65,16 @@ export default function StudyHomeScreen() {
       contentInsetAdjustmentBehavior="automatic"
     >
       <Text style={styles.sectionHeader}>My Library</Text>
+      <StudyTopicCard
+        title="My Library"
+        description={
+          libraryCount === 0
+            ? 'Keep chords, scales, and notes you learn anywhere in one place.'
+            : `${libraryCount} entr${libraryCount === 1 ? 'y' : 'ies'}: chords, scales, and notes.`
+        }
+        icon="library"
+        onPress={() => router.push('/study/library')}
+      />
       <StudyTopicCard
         title="Saved Shapes"
         description={

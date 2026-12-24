@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SavedShape, parseSavedShape } from '@/domain/savedDiagram';
+import { LibraryEntry, parseLibraryEntry } from '@/domain/libraryEntry';
 
 const SAVED_SHAPES_KEY = 'savedShapes';
 
@@ -21,4 +22,14 @@ export function loadSavedShapes(): Promise<SavedShape[]> {
 
 export async function saveSavedShapes(shapes: SavedShape[]): Promise<void> {
   await AsyncStorage.setItem(SAVED_SHAPES_KEY, JSON.stringify(shapes));
+}
+
+const LIBRARY_ENTRIES_KEY = 'libraryEntries';
+
+export function loadLibraryEntries(): Promise<LibraryEntry[]> {
+  return loadList(LIBRARY_ENTRIES_KEY, parseLibraryEntry);
+}
+
+export async function saveLibraryEntries(entries: LibraryEntry[]): Promise<void> {
+  await AsyncStorage.setItem(LIBRARY_ENTRIES_KEY, JSON.stringify(entries));
 }

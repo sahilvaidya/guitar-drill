@@ -33,6 +33,14 @@ export default function StudyLayout() {
         name="saved"
         options={{ title: 'Saved Shapes' }}
       />
+      <Stack.Screen
+        name="library"
+        options={{ title: 'My Library' }}
+      />
+      <Stack.Screen
+        name="library-edit"
+        options={{ title: 'New Entry' }}
+      />
     </Stack>
   );
 }
