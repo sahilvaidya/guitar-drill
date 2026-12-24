@@ -82,6 +82,11 @@ as roadmap items are completed.
 - **CAGED System**: the five pentatonic boxes and five full scale positions
   up the neck, with a Major/Minor toggle that relabels every scale degree
   for the relative key — plus harmonized two-string thirds and sixths runs.
+- **Scales**: pick a root and a scale (major, natural minor, major or
+  minor pentatonic, blues) and see every note of it from the nut to the
+  12th fret, labelled by degree or by note name, roots in orange. The Drill
+  tab highlights one note of the scale inside your Settings fret range and
+  asks which degree it is; miss and retry, hit and it moves on.
 - **Scales & Keys**: music theory reference in three parts — the major vs
   minor split (relative vs parallel keys, diatonic chords), an interactive
   circle of fifths (tap a key for its signature and neighbours, plus how to

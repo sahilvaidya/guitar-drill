@@ -54,7 +54,7 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 - Expo Router navigation: Home → Drill → Settings
 - EAS Build pipeline with TestFlight distribution
 - **Bottom tab navigation**: Practice tab (existing drills) + Study tab (new reference section)
-- **Study section framework**: Study home with topic cards (Chord Shapes, Triads, and CAGED available; Scales & Keys theory page available; fretboard Scales module still planned); Triads screen shows the reference (the empty Practice segment was removed before App Store release)
+- **Study section framework**: Study home with topic cards (Chord Shapes, Triads, CAGED, Scales & Keys theory page, and the fretboard Scales module); Triads screen shows the reference (the empty Practice segment was removed before App Store release)
 - **Triad domain** (`src/domain/triad.ts`): `TriadQuality` type, interval tables, formula/description/color lookup maps, `triadNotes()` pure function; all four qualities (major/minor/diminished/augmented) covered
 - **Triad shapes** (`src/domain/triadShapes.ts`): all 3 closed-position voicings (root pos / 1st inv / 2nd inv) for all 4 qualities on strings G·B·e; `NoteRole` type with display labels; full musical verification via 96 unit tests (interval relationships + spot-checks for C major/minor/dim/aug)
 - **TriadDiagramView** (`src/components/TriadDiagramView.tsx`): SVG chord diagram showing 3 strings × 4 fret spaces with role-labelled dots (R solid, others tinted); quality-color-coded; inversion label below
@@ -78,6 +78,8 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 - **My Library** (`app/(tabs)/study/library.tsx`, `app/(tabs)/study/library-edit.tsx`): user-written entries with a type (chord / scale / note), label, free-text notes, and an optional diagram copied from Saved Shapes (picked in the editor, or via "Save to My Library with notes" on a Saved Shapes card, which pre-fills type and label). List has search (every word must match label, notes or diagram name) and type filter chips with counts; newest edit first. Domain `src/domain/libraryEntry.ts` (clean/validate, `entryInputForDiagram`, `filterLibrary`, defensive parse), persistence under `libraryEntries` in `src/services/libraryStore.ts`, store `src/store/useLibrary.ts`. Study's "My Library" section now holds both My Library and Saved Shapes. Goal 3 (add new info in one place) is complete
 
+- **Scales module** (`app/(tabs)/study/scales.tsx`, Study › Theory › Scales): root picker (12 tonics, spelled) and scale picker (major, natural minor, major/minor pentatonic, blues). *Reference* highlights every scale tone on frets 0–12 with the root orange and a Degrees / Notes label toggle (notes spelled for the key, e.g. E♭ in C minor). *Drill* highlights one scale tone inside the Settings fret range and asks for its degree from the scale's own formula (e.g. 1 ♭3 4 5 ♭7); miss → retry, hit → reveal degree + note and auto-advance after 1.5s; session stats (solved, first try, streak); no immediate position repeats; friendly message when the range holds no scale tones. Domain `src/domain/fretboardScale.ts` (`scaleTones`, `scaleDegreeIndexAt`, `generateScaleDegreePrompt`, reusing `musicTheory.ts` scale definitions and spelling), store `src/store/useScaleDegreeDrill.ts`
+
 ## Quality Bar
 
 - App launches with no network connection
@@ -90,10 +92,6 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 ## Near-Term Roadmap
 
 ### Goal 2 — Learn fretboard and chords better
-
-- **Scales module** — a "Scales" topic card in the Study section with two sub-sections:
-  - *Reference*: select a root note + mode (major, natural minor, pentatonic major/minor, blues); the full fretboard SVG highlights all notes of that scale with the root in a distinct color.
-  - *Drill*: a position is highlighted; the user names the scale degree (1–7) or identifies whether it's in the selected scale. Respects active fret range.
 
 - **CAGED chord-tone overlays** — extend the existing CAGED study section with per-shape chord-tone overlays: chord tones colored with scale tones of the same key faded in, connecting the five chord shapes into a continuous map.
 

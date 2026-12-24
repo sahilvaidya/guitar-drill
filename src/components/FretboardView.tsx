@@ -18,6 +18,11 @@ interface Props {
   height: number;
   onPositionTap?: (pos: FretPosition) => void;
   highlightedPositions?: HighlightedPosition[];
+  /**
+   * Smaller highlight dots, with open-string dots drawn just left of the nut,
+   * so that notes on neighbouring frets (whole scales) don't overlap.
+   */
+  compactDots?: boolean;
 }
 
 const MARKER_FRETS = [3, 5, 7, 9];
@@ -53,8 +58,12 @@ export default function FretboardView({
   height,
   onPositionTap,
   highlightedPositions,
+  compactDots = false,
 }: Props) {
   const l = layout(width, height);
+  const hlRadius = compactDots ? Math.min(9, l.fretSpacing * 0.42) : 12;
+  const hlX = (fret: number) =>
+    compactDots && fret === 0 ? LEFT_INSET - hlRadius - 3 : l.xForFret(fret);
   const markerY = TOP_INSET + (l.bottomEdge - TOP_INSET) / 2;
 
   return (
@@ -148,24 +157,24 @@ export default function FretboardView({
         {highlightedPositions?.map(({ pos, color, label }) => (
           <React.Fragment key={`hl-${pos.string.index}-${pos.fret}`}>
             <Circle
-              cx={l.xForFret(pos.fret)}
+              cx={hlX(pos.fret)}
               cy={l.yForString(pos.string.index)}
-              r={12}
+              r={hlRadius}
               fill={color}
             />
             <Circle
-              cx={l.xForFret(pos.fret)}
+              cx={hlX(pos.fret)}
               cy={l.yForString(pos.string.index)}
-              r={12}
+              r={hlRadius}
               fill="none"
               stroke="rgba(255,255,255,0.9)"
-              strokeWidth={2}
+              strokeWidth={compactDots ? 1.5 : 2}
             />
             {label && (
               <SvgText
-                x={l.xForFret(pos.fret)}
+                x={hlX(pos.fret)}
                 y={l.yForString(pos.string.index) + (label.length > 1 ? 3 : 3.5)}
-                fontSize={label.length > 1 ? 9 : 11}
+                fontSize={label.length > 1 ? (compactDots ? 8 : 9) : (compactDots ? 10 : 11)}
                 fontWeight="700"
                 fill="#fff"
                 textAnchor="middle"
