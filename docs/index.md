@@ -17,10 +17,11 @@ the problem happened.
 ## Common questions
 
 **Does the app need an internet connection?**
-No. Everything works offline, and nothing is sent anywhere.
+No. Everything works offline. When you're online the app may download updates,
+and song links open in your browser. Your practice data is never sent anywhere.
 
 **How do I reset my stats?**
-Open Settings and tap *Reset all stats*. Your settings (mode, fret range) are kept.
+Open Settings and tap *Reset all stats*. Your settings (mode, fret range, strings) are kept.
 
 **There's no sound in the Ear tab.**
 Check that your volume is up and try replaying the prompt. Drill audio plays

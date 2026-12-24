@@ -12,7 +12,7 @@ Future work should build on that working loop instead of treating the app like a
 - Standard-tuned six-string fretboard, frets 0–12
 - Natural-note practice by default; optional chromatic mode with combined accidentals (C#/Db)
 - Practice tab: Note Identification (Training drill + Speed Game), Inverse Note Finder, and the Chord Detector tool, plus a Songs section (saved tab links + random song pick)
-- Ear tab: Interval Training drill with on-device tone synthesis (Note ID, Chord ID, Melodic Dictation planned)
+- Ear tab: Interval Training and Note Identification drills with on-device tone synthesis (Chord ID, Melodic Dictation planned; their cards are hidden until built so the release has no placeholders)
 - Study tab: Chord Shapes library, Triads reference, and CAGED system (pentatonics, scale positions, thirds/sixths)
 - Note Finder drill screen with fretboard visualization, answer grid, and auto-advance
 - Settings screen: mode toggle, fret range steppers, string selection, recent misses list
@@ -54,7 +54,7 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 - Expo Router navigation: Home → Drill → Settings
 - EAS Build pipeline with TestFlight distribution
 - **Bottom tab navigation**: Practice tab (existing drills) + Study tab (new reference section)
-- **Study section framework**: Study home with topic cards (Chord Shapes, Triads, and CAGED available; Scales & Keys theory page available; fretboard Scales module still planned); Triads screen with Reference / Practice segmented layout
+- **Study section framework**: Study home with topic cards (Chord Shapes, Triads, and CAGED available; Scales & Keys theory page available; fretboard Scales module still planned); Triads screen shows the reference (the empty Practice segment was removed before App Store release)
 - **Triad domain** (`src/domain/triad.ts`): `TriadQuality` type, interval tables, formula/description/color lookup maps, `triadNotes()` pure function; all four qualities (major/minor/diminished/augmented) covered
 - **Triad shapes** (`src/domain/triadShapes.ts`): all 3 closed-position voicings (root pos / 1st inv / 2nd inv) for all 4 qualities on strings G·B·e; `NoteRole` type with display labels; full musical verification via 96 unit tests (interval relationships + spot-checks for C major/minor/dim/aug)
 - **TriadDiagramView** (`src/components/TriadDiagramView.tsx`): SVG chord diagram showing 3 strings × 4 fret spaces with role-labelled dots (R solid, others tinted); quality-color-coded; inversion label below
@@ -103,7 +103,7 @@ See `CLAUDE.md` for the full stack, architecture, and key commands.
 
 ### Goal 4 — Ear training expansion
 
-The Ear tab framework (section home with topic cards, offline tone synthesis in `src/services/toneSynth.ts`, playback in `src/services/earAudio.ts`) is built; these fill in the coming-soon cards. Each new drill should follow the Interval Training pattern: domain file → zustand store → screen, with stats and settings persisted in `statsStore.ts`.
+The Ear tab framework (section home with topic cards, offline tone synthesis in `src/services/toneSynth.ts`, playback in `src/services/earAudio.ts`) is built; these add cards back to the Ear tab as they ship. Each new drill should follow the Interval Training pattern: domain file → zustand store → screen, with stats and settings persisted in `statsStore.ts`.
 
 - **Chord quality identification** — hear a strummed or block chord, name its quality (major, minor, dim, sus2, sus4, 7th qualities by level). Synthesis: mix 3–4 plucks with slight onset stagger to mimic a strum. Chord spellings can come from `src/domain/triad.ts` and `src/domain/chordDetect.ts` interval tables. New screen `app/(tabs)/ear/chords.tsx`.
 
@@ -113,7 +113,7 @@ The Ear tab framework (section home with topic cards, offline tone synthesis in 
 
 ### Goal 1 — Practice / remember what you know
 
-- **Triad practice drill** — fill in the stubbed Practice tab on the Triads screen. Show a triad quality and root; the user selects the correct set of notes from an answer grid (or taps positions on the fretboard). Uses `triadNotes()` from `src/domain/triad.ts`. Adaptive weighting applies the same way as the Note Finder.
+- **Triad practice drill** — add a Practice segment back to the Triads screen. Show a triad quality and root; the user selects the correct set of notes from an answer grid (or taps positions on the fretboard). Uses `triadNotes()` from `src/domain/triad.ts`. Adaptive weighting applies the same way as the Note Finder.
 
 - **Spaced repetition / review sessions** — a "Review" entry point (on the Home or Practice tab) that surfaces items due today based on a lightweight SRS schedule (e.g. SM-2 variant). Each item is a fret position, chord shape, or scale pattern. Review history stored in AsyncStorage alongside existing stats. Complements the existing adaptive engine (which weights by miss frequency) with a time-based forgetting curve.
 

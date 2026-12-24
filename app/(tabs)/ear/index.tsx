@@ -67,20 +67,6 @@ export default function EarHomeScreen() {
         icon="musical-note"
         onPress={() => router.push('/ear/notes')}
       />
-      <EarTopicCard
-        title="Chord Identification"
-        description="Hear a chord and name its quality — major, minor, 7th, and more."
-        icon="musical-notes"
-        onPress={() => {}}
-        available={false}
-      />
-      <EarTopicCard
-        title="Melodic Dictation"
-        description="Hear a short phrase and play it back on the fretboard."
-        icon="pulse"
-        onPress={() => {}}
-        available={false}
-      />
     </ScrollView>
   );
 }
