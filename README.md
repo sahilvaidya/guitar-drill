@@ -42,6 +42,10 @@ as roadmap items are completed.
   interval name; tap any fret that sounds that interval above the root, and
   every correct spot lights up. Choose the major-scale intervals or all 12;
   uses your Settings fret range.
+- **Scale Degrees**: one of the five CAGED scale positions is drawn in a
+  random key, roots in orange, with one note picked out in purple; name its
+  degree (1–7, or 1 2 ♭3 4 5 ♭6 ♭7 in minor keys). Bridges theory words
+  to places on the neck.
 - **Chord Numbers**: get a random key (major or minor) and a short numbered
   progression — 2 to 5 chords drawn from the scale degrees 1–7, always
   anchored to the root (1) — then find each chord on the neck. Reveal the

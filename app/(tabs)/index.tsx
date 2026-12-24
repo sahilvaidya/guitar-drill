@@ -92,6 +92,11 @@ export default function PracticeTab() {
           onPress={() => router.push('/intervals')}
         />
         <DrillCard
+          title="Scale Degrees"
+          description="A scale position in some key with one note picked out — name its degree."
+          onPress={() => router.push('/scale-degrees')}
+        />
+        <DrillCard
           title="Chord Numbers"
           description="Get a key and a numbered progression (1–7) — find each chord on the neck."
           onPress={() => router.push('/chord-number-practice')}
